@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { callGemini, type ChatMessage } from "./ai.server";
+import { assertWithinLimit, incrementUsage } from "./usage.functions";
 
 const MENTOR_SYSTEM = `You are the CareerOS AI Mentor — a warm, sharp, conversational career coach for Indian engineering and CS students.
 
@@ -33,6 +34,7 @@ export const sendMentorMessage = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
+    await assertWithinLimit(supabase, userId, "ai_messages");
 
     // Fetch profile for personalization
     const { data: profile } = await supabase
@@ -66,6 +68,8 @@ export const sendMentorMessage = createServerFn({ method: "POST" })
       { user_id: userId, role: "user", content: data.content },
       { user_id: userId, role: "assistant", content: reply },
     ]);
+
+    await incrementUsage(supabase, userId, "ai_messages");
 
     return { reply };
   });
