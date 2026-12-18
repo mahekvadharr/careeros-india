@@ -58,7 +58,7 @@ function Onboarding() {
         },
       });
       toast.success("Profile saved. Welcome to CareerOS.");
-      nav({ to: "/dashboard" });
+      nav({ to: "/persona" });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Failed to save");
     } finally { setLoading(false); }

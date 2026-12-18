@@ -8,7 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
-import { BackgroundOrbs } from "@/components/BackgroundOrbs";
+import { CosmicBackground } from "@/components/CosmicBackground";
 import { supabase } from "@/integrations/supabase/client";
 
 import appCss from "../styles.css?url";
@@ -51,7 +51,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "CareerOS India — Your AI Career Operating System" },
       { name: "description", content: "Stop guessing your career. CareerOS is the AI-powered career operating system for Indian engineering students." },
-      { name: "theme-color", content: "#0a0a14" },
+      { name: "theme-color", content: "#070916" },
       { property: "og:title", content: "CareerOS India — Your AI Career Operating System" },
       { property: "og:description", content: "Roadmaps, weekly action plans, AI mentor, and internship readiness — built for Indian engineering students." },
       { property: "og:type", content: "website" },
@@ -69,7 +69,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" },
     ],
   }),
   shellComponent: RootShell,
@@ -108,7 +108,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthSync />
-      <BackgroundOrbs />
+      <CosmicBackground />
       <Outlet />
       <Toaster theme="dark" position="top-center" />
     </QueryClientProvider>

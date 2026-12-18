@@ -16,6 +16,9 @@ function AuthenticatedLayout() {
   const nav = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [ready, setReady] = useState(false);
+  const [storySeen, setStorySeen] = useState<boolean | null>(null);
+  const uidRef = useRef<string | null>(null);
+  const readFlag = () => { try { return !!(uidRef.current && localStorage.getItem(`careeros_story_seen_${uidRef.current}`)); } catch { return false; } };
   const hasSession = useRef(false);
   const didInitialCheck = useRef(false);
 
@@ -29,6 +32,8 @@ function AuthenticatedLayout() {
         return;
       }
       hasSession.current = true;
+      uidRef.current = sess.session.user.id;
+      setStorySeen(!!sess.session.user.user_metadata?.story_seen || readFlag());
       const expiresAt = (sess.session.expires_at ?? 0) * 1000;
       if (expiresAt - Date.now() < 60_000) await supabase.auth.refreshSession();
       if (mounted && !didInitialCheck.current) {
@@ -62,32 +67,34 @@ function AuthenticatedLayout() {
   });
 
   useEffect(() => {
-    if (!ready || isLoading) return;
+    if (!ready || isLoading || storySeen === null) return;
+    const seen = storySeen || readFlag();
+    if (!seen && pathname !== "/welcome") { nav({ to: "/welcome" }); return; }
     const profile = data?.profile;
-    if (profile && !profile.onboarded && pathname !== "/onboarding") {
+    if (profile && !profile.onboarded && pathname !== "/onboarding" && pathname !== "/welcome") {
       nav({ to: "/onboarding" });
     }
-  }, [ready, isLoading, data, pathname, nav]);
+  }, [ready, isLoading, data, pathname, nav, storySeen]);
 
   if (!ready || isLoading) {
     return (
       <div className="min-h-screen grid place-items-center bg-background">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="h-6 w-6 text-gold animate-spin" />
-          <p className="text-xs text-muted-foreground">Loading your profile…</p>
+          <p className="text-xs text-muted-foreground">Opening the gates…</p>
         </div>
       </div>
     );
   }
 
-  if (pathname === "/onboarding") return <Outlet />;
+  if (pathname === "/onboarding" || pathname === "/welcome") return <Outlet />;
 
   const profile = data?.profile;
   const firstName = profile?.full_name?.split(" ")[0] ?? "";
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-background">
+      <div className="min-h-screen flex w-full">
         <AppSidebar />
         <div className="flex-1 flex flex-col min-w-0">
           {/* Header */}
@@ -96,7 +103,7 @@ function AuthenticatedLayout() {
             {/* Page breadcrumb */}
             <div className="flex-1 min-w-0">
               <p className="text-xs text-muted-foreground hidden sm:block truncate">
-                CareerOS · {profile?.target_career ?? "Engineering"}
+                Aurania · Realm of {profile?.target_career ?? "Engineering"}
               </p>
             </div>
             {/* User avatar/name */}

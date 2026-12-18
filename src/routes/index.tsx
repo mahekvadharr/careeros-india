@@ -1,7 +1,27 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ArrowRight, Sparkles, Compass, Calendar, Briefcase, FileText, Mic, Wrench, Target, Check, Clock, Twitter, Linkedin, Github } from "lucide-react";
+
+const HeroWorld = lazy(() => import("@/components/journey/HeroWorld"));
+
+function HeroShowcase() {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    try {
+      const c = document.createElement("canvas");
+      setOk(!!(c.getContext("webgl2") || c.getContext("webgl")) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch { setOk(false); }
+  }, []);
+  if (!ok) return null;
+  return (
+    <div className="mt-14 h-[340px] md:h-[460px] rounded-3xl overflow-hidden border border-border/40 shadow-gold relative">
+      <Suspense fallback={null}><HeroWorld /></Suspense>
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background/80 to-transparent" />
+    </div>
+  );
+}
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -81,11 +101,10 @@ function Landing() {
             Built for engineering college students
           </div>
           <h1 className="text-5xl md:text-7xl font-display gradient-text leading-[1.05] fade-up">
-            Your future,<br />organized.
+            Your career,<br />played like a quest.
           </h1>
           <p className="mt-8 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed fade-up">
-            A calm, premium <span className="gold-text font-medium">Career Operating System</span> for engineering students.
-            Career GPS, weekly missions, resume score — one quiet command center for the work that actually matters.
+            Create your hero, enter a living 3D world, and clear checkpoints to unlock every realm on the way to your <span className="gold-text font-medium">dream company</span>. Career GPS, AI mentor and resume score included.
           </p>
           <div className="mt-10 flex items-center justify-center gap-3 flex-wrap fade-up">
             <Link to="/auth">
@@ -100,6 +119,7 @@ function Landing() {
             </a>
           </div>
           <p className="mt-6 text-xs text-muted-foreground/50">No credit card required · Cancel anytime</p>
+          <HeroShowcase />
         </div>
       </section>
 

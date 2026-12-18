@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Compass, Calendar, FileText, Briefcase, MessageCircle, Mic, Wrench, Target, Settings, LogOut, Gauge, Sparkles, ChevronRight, User, Send, Map as MapIcon } from "lucide-react";
+import { Home, Compass, Calendar, FileText, Briefcase, MessageCircle, Mic, Wrench, Target, Settings, LogOut, Gauge, Sparkles, ChevronRight, User, Send, Map as MapIcon, BookOpen } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -7,16 +7,17 @@ import { useServerFn } from "@tanstack/react-start";
 import { getProfile } from "@/lib/profile.functions";
 
 const MAIN_ITEMS = [
-  { title: "Dashboard",       url: "/dashboard", icon: Home },
-  { title: "Journey",         url: "/journey",   icon: MapIcon },
-  { title: "Career GPS",      url: "/roadmap",   icon: Compass },
-  { title: "Weekly Mission",  url: "/weekly",    icon: Calendar },
-  { title: "Resume Analyzer", url: "/resume",    icon: FileText },
-  { title: "Skill Gap",       url: "/skillgap",  icon: Target },
-  { title: "Readiness",       url: "/readiness", icon: Gauge },
-  { title: "AI Mentor",       url: "/mentor",    icon: MessageCircle },
-  { title: "Persona",          url: "/persona",   icon: Sparkles },
-  { title: "Profile",          url: "/profile",   icon: User },
+  { title: "The Citadel",     sub: "Dashboard",       url: "/dashboard", icon: Home },
+  { title: "The Realms",      sub: "Journey",         url: "/journey",   icon: MapIcon },
+  { title: "Star Chart",      sub: "Career GPS",      url: "/roadmap",   icon: Compass },
+  { title: "Daily Quests",    sub: "Weekly Mission",  url: "/weekly",    icon: Calendar },
+  { title: "The Armory",      sub: "Resume Analyzer", url: "/resume",    icon: FileText },
+  { title: "Seer's Lens",     sub: "Skill Gap",       url: "/skillgap",  icon: Target },
+  { title: "Trial of Readiness", sub: "Readiness",    url: "/readiness", icon: Gauge },
+  { title: "The Oracle",      sub: "AI Mentor",       url: "/mentor",    icon: MessageCircle },
+  { title: "My Hero",         sub: "Avatar & persona", url: "/persona",  icon: Sparkles },
+  { title: "Hall of Records", sub: "Profile",         url: "/profile",   icon: User },
+  { title: "Tale of Aurania", sub: "Replay the story", url: "/welcome",  icon: BookOpen },
 ];
 
 const SOON_ITEMS = [
@@ -63,7 +64,7 @@ export function AppSidebar() {
 
       <SidebarContent className="px-2 py-3">
         <SidebarGroup>
-          {!collapsed && <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/50 px-2 mb-1">Workspace</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/50 px-2 mb-1">The Realm</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu className="space-y-0.5">
               {MAIN_ITEMS.map((item) => {
@@ -80,7 +81,7 @@ export function AppSidebar() {
                         }`}
                       >
                         <item.icon className={`h-4 w-4 shrink-0 ${active ? "text-primary" : ""}`} />
-                        {!collapsed && <span className="flex-1">{item.title}</span>}
+                        {!collapsed && <span className="flex-1 leading-tight"><span className="block font-rune text-[13px] tracking-wide">{item.title}</span><span className="block text-[10px] text-muted-foreground/70 font-normal">{item.sub}</span></span>}
                         {!collapsed && active && <ChevronRight className="h-3 w-3 text-primary/60" />}
                       </Link>
                     </SidebarMenuButton>
@@ -92,7 +93,7 @@ export function AppSidebar() {
         </SidebarGroup>
 
         <SidebarGroup className="mt-4">
-          {!collapsed && <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/50 px-2 mb-1">Coming soon</SidebarGroupLabel>}
+          {!collapsed && <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-muted-foreground/50 px-2 mb-1">Uncharted lands</SidebarGroupLabel>}
           <SidebarGroupContent>
             <SidebarMenu className="space-y-0.5">
               {SOON_ITEMS.map((item) => (
