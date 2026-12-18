@@ -1,6 +1,8 @@
 import { useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { OrbitControls, Stars, Html } from "@react-three/drei";
+import { OrbitControls, Html } from "@react-three/drei";
+import SceneSky from "./SceneSky";
+import { SCENE, useTheme } from "@/lib/theme";
 import * as THREE from "three";
 import Avatar3D from "./Avatar3D";
 import type { AvatarConfig } from "@/lib/avatar";
@@ -107,6 +109,7 @@ export function Island({
   state: "locked" | "current" | "cleared"; selected: boolean; onSelect: () => void;
 }) {
   const pos = realmPos(idx);
+  const T = SCENE[useTheme()];
   const ring = useRef<THREE.Mesh>(null);
   const grp = useRef<THREE.Group>(null);
   useFrame((s) => {
@@ -118,7 +121,7 @@ export function Island({
     }
   });
   const locked = state === "locked";
-  const base = locked ? "#3d4780" : color;
+  const base = locked ? T.lockedIsland : color;
   const done = realm ? realm.checkpoints.filter((c) => c.done).length : 0;
   const total = realm ? realm.checkpoints.length : 0;
 
@@ -136,7 +139,7 @@ export function Island({
           </mesh>
           <mesh position={[0, -0.9, 0]}>
             <coneGeometry args={[3.0, 2.4, 8]} />
-            <meshStandardMaterial color="#262e5c" flatShading />
+            <meshStandardMaterial color={T.underside} flatShading />
           </mesh>
           {!locked && <Decor theme={theme} color={color} seed={idx + 1} />}
           {locked && (
@@ -149,7 +152,7 @@ export function Island({
         {state === "current" && (
           <mesh ref={ring} position={[0, TOP + 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[3.45, 3.7, 48]} />
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
+            <meshBasicMaterial color={T.ring} transparent opacity={0.8} />
           </mesh>
         )}
         {state === "cleared" && (
@@ -169,8 +172,8 @@ export function Island({
         )}
         {showLabel && <Html position={[0, 4.6, 0]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <div style={{ textAlign: "center", whiteSpace: "nowrap", fontFamily: "Inter, sans-serif" }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: locked ? "#8a8fa8" : "#fff", textShadow: "0 2px 8px #000" }}>{name}</div>
-            <div style={{ fontSize: 11, color: locked ? "#6b7090" : color, marginTop: 2 }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: locked ? T.labelSub : T.label, textShadow: T.bg === "#bfe2ff" ? "0 1px 6px #fff" : "0 2px 8px #000" }}>{name}</div>
+            <div style={{ fontSize: 11, color: locked ? T.labelSub : color, marginTop: 2 }}>
               {locked ? "Sealed" : state === "cleared" ? "Cleared" : `${done}/${total} checkpoints`}
             </div>
           </div>
@@ -181,6 +184,7 @@ export function Island({
 }
 
 export function Bridge({ a, b, lit, color }: { a: THREE.Vector3; b: THREE.Vector3; lit: boolean; color: string }) {
+  const T = SCENE[useTheme()];
   const stones = useMemo(() => {
     const n = 14;
     return Array.from({ length: n }, (_, i) => {
@@ -193,7 +197,7 @@ export function Bridge({ a, b, lit, color }: { a: THREE.Vector3; b: THREE.Vector
       {stones.map((p, i) => (
         <mesh key={i} position={[p.x, 0.35 + Math.sin(i) * 0.04, p.z]} rotation={[0, i * 0.8, 0]}>
           <boxGeometry args={[0.38, 0.1, 0.38]} />
-          <meshStandardMaterial color={lit ? color : "#3d4780"} emissive={lit ? color : "#000"} emissiveIntensity={lit ? 0.7 : 0} />
+          <meshStandardMaterial color={lit ? color : T.stone} emissive={lit ? color : "#000"} emissiveIntensity={lit ? 0.7 : 0} />
         </mesh>
       ))}
     </>
@@ -250,12 +254,8 @@ function Hero({ avatar, targetIdx, count }: { avatar: AvatarConfig; targetIdx: n
 export default function WorldScene({ realms, currentNo, allCleared, avatar, selectedNo, onSelect }: Props) {
   const count = REALMS.length;
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 7, 12], fov: 45 }} gl={{ antialias: false, powerPreference: "low-power" }}
-      onCreated={({ scene }) => { scene.fog = new THREE.Fog("#0a0d18", 18, 60); }}>
-      <color attach="background" args={["#0a0d18"]} />
-      <ambientLight intensity={0.65} />
-      <directionalLight position={[8, 14, 6]} intensity={1} color="#bcd0ff" />
-      <Stars radius={90} depth={40} count={1400} factor={4} fade speed={0.5} />
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 7, 12], fov: 45 }} gl={{ antialias: false, powerPreference: "low-power" }}>
+      <SceneSky stars={1400} />
 
       {REALMS.map((r, i) => {
         const realm = realms.find((x) => x.level_no === r.no);

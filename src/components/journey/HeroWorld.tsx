@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
+import SceneSky from "./SceneSky";
 import * as THREE from "three";
 import Avatar3D from "./Avatar3D";
 import { DEFAULT_AVATAR } from "@/lib/avatar";
@@ -36,7 +36,7 @@ function Island() {
         <mesh position={[0, 2.2, 0]}><coneGeometry args={[0.85, 1, 4]} /><meshStandardMaterial color="#c6a15b" emissive="#c6a15b" emissiveIntensity={0.7} flatShading /></mesh>
         <pointLight position={[0, 2.8, 0]} intensity={18} distance={9} color="#c6a15b" />
       </group>
-      <group position={[0, 0.05, 1.7]} scale={0.95}><Avatar3D config={{ ...DEFAULT_AVATAR, accessory: "cape", hairStyle: "spiky", outfit: "armor" }} /></group>
+      <group position={[0, 0.05, 1.7]} scale={0.95}><Avatar3D config={{ ...DEFAULT_AVATAR, hat: "none", facial: "none", glasses: "off", accessory: "cape", hairStyle: "spiky", outfit: "armor" }} /></group>
     </group>
   );
 }
@@ -44,10 +44,7 @@ function Island() {
 export default function HeroWorld() {
   return (
     <Canvas dpr={[1, 1.5]} camera={{ position: [0, 2.6, 7.5], fov: 42 }} gl={{ antialias: true, powerPreference: "low-power" }}>
-      <color attach="background" args={["#0a0d18"]} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[4, 6, 5]} intensity={1.1} color="#bcd0ff" />
-      <Stars radius={40} depth={20} count={700} factor={3} fade speed={0.6} />
+      <SceneSky stars={700} />
       <Rig />
       <Island />
     </Canvas>

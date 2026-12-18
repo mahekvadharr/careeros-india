@@ -101,6 +101,67 @@
   --shadow-luxe: 0 24px 70px -14px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255,235,190,0.05) inset;
   --shadow-gold: 0 0 0 1px rgba(227,182,91,0.28), 0 14px 44px -8px rgba(227,182,91,0.35);
   --shadow-soft: 0 6px 30px -6px rgba(0,0,0,0.6);
+
+  --card-a: rgba(20,26,64,0.72);
+  --card-b: rgba(11,14,38,0.72);
+  --card-border: rgba(227,182,91,0.16);
+  --card-inset: rgba(255,235,190,0.07);
+  --grad-a: #FFF6DC; --grad-b: #E8C77A; --grad-c: #C9953F;
+  --body-bg: #070916;
+  --body-img:
+      radial-gradient(900px 600px at 8% -5%,   rgba(90,60,200,0.28),  transparent 60%),
+      radial-gradient(900px 600px at 95% 8%,   rgba(30,80,170,0.25),  transparent 65%),
+      radial-gradient(700px 450px at 50% 105%, rgba(227,182,91,0.16), transparent 70%);
+}
+
+/* ── Day: bright, dreamy, pastel ── */
+:root[data-theme="day"] {
+  --background: #eef6ff; --foreground: #1d2340;
+  --card: #ffffff; --card-foreground: #1d2340; --popover: #ffffff; --popover-foreground: #1d2340;
+  --primary: #E4506C; --primary-foreground: #ffffff;
+  --secondary: #e6efff; --secondary-foreground: #1d2340;
+  --muted: #e6efff; --muted-foreground: #5a6390;
+  --accent: #dde8ff; --accent-foreground: #1d2340;
+  --gold: #C07A1E; --gold-foreground: #ffffff; --beige: #1d2340;
+  --success: #1f9d63; --warning: #c98a00; --destructive: #d93d55;
+  --border: #cfdbf5; --input: #e6efff; --ring: rgba(228,80,108,0.4);
+  --sidebar: rgba(255,255,255,0.78); --sidebar-foreground: #1d2340;
+  --sidebar-primary: #E4506C; --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6efff; --sidebar-accent-foreground: #1d2340; --sidebar-border: #cfdbf5;
+  --shadow-soft: 0 8px 30px -10px rgba(60,80,160,0.25);
+  --shadow-gold: 0 0 0 1px rgba(228,80,108,0.25), 0 12px 36px -8px rgba(228,80,108,0.35);
+  --card-a: rgba(255,255,255,0.78); --card-b: rgba(255,255,255,0.62);
+  --card-border: rgba(120,140,210,0.28); --card-inset: rgba(255,255,255,0.9);
+  --grad-a: #1d2340; --grad-b: #4b3fb0; --grad-c: #E4506C;
+  --body-bg: #dcecff;
+  --body-img:
+      radial-gradient(900px 600px at 10% 0%,   rgba(255,190,220,0.55), transparent 60%),
+      radial-gradient(900px 600px at 95% 10%,  rgba(150,200,255,0.6),  transparent 65%),
+      linear-gradient(180deg, #cfe6ff 0%, #f5eafa 70%, #ffeede 100%);
+}
+
+/* ── Dusk: violet + magenta glow ── */
+:root[data-theme="dusk"] {
+  --background: #12062b; --foreground: #f6eefc;
+  --card: #1e0d45; --card-foreground: #f6eefc; --popover: #1e0d45; --popover-foreground: #f6eefc;
+  --primary: #FF6BB5; --primary-foreground: #1a0630;
+  --secondary: #2a1659; --secondary-foreground: #f6eefc;
+  --muted: #2a1659; --muted-foreground: #b9a3e6;
+  --accent: #35206f; --accent-foreground: #f6eefc;
+  --gold: #FFB86B; --gold-foreground: #1a0630; --beige: #f6eefc;
+  --border: #4a2f8f; --input: #2a1659; --ring: rgba(255,107,181,0.45);
+  --sidebar: rgba(22,8,52,0.85); --sidebar-foreground: #f6eefc;
+  --sidebar-primary: #FF6BB5; --sidebar-primary-foreground: #1a0630;
+  --sidebar-accent: #2a1659; --sidebar-accent-foreground: #f6eefc; --sidebar-border: #4a2f8f;
+  --shadow-gold: 0 0 0 1px rgba(255,107,181,0.3), 0 14px 44px -8px rgba(255,107,181,0.4);
+  --card-a: rgba(44,20,100,0.7); --card-b: rgba(24,10,60,0.7);
+  --card-border: rgba(255,140,210,0.25); --card-inset: rgba(255,200,240,0.08);
+  --grad-a: #fff0fb; --grad-b: #ff9fd2; --grad-c: #b388ff;
+  --body-bg: #12062b;
+  --body-img:
+      radial-gradient(900px 600px at 5% -5%,   rgba(255,80,170,0.25), transparent 60%),
+      radial-gradient(900px 600px at 95% 10%,  rgba(110,70,255,0.32), transparent 65%),
+      radial-gradient(700px 450px at 50% 105%, rgba(70,200,255,0.16), transparent 70%);
 }
 
 .dark {
@@ -117,11 +178,9 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    background-color: #070916;
-    background-image:
-      radial-gradient(900px 600px at 8% -5%,   rgba(90,60,200,0.28),  transparent 60%),
-      radial-gradient(900px 600px at 95% 8%,   rgba(30,80,170,0.25),  transparent 65%),
-      radial-gradient(700px 450px at 50% 105%, rgba(227,182,91,0.16), transparent 70%);
+    background-color: var(--body-bg);
+    background-image: var(--body-img);
+    background-attachment: fixed;
   }
   h1, h2, h3, h4 {
     font-family: var(--font-display);
@@ -139,12 +198,12 @@
 @layer utilities {
   /* ── Core card ── */
   .card {
-    background: linear-gradient(180deg, rgba(20,26,64,0.72), rgba(11,14,38,0.72));
+    background: linear-gradient(180deg, var(--card-a), var(--card-b));
     -webkit-backdrop-filter: blur(10px);
     backdrop-filter: blur(10px);
-    border: 1px solid rgba(227,182,91,0.16);
+    border: 1px solid var(--card-border);
     border-radius: 1.1rem;
-    box-shadow: var(--shadow-soft), 0 1px 0 rgba(255,235,190,0.07) inset;
+    box-shadow: var(--shadow-soft), 0 1px 0 var(--card-inset) inset;
   }
 
   /* Legacy alias — keeps existing code working */
@@ -154,7 +213,7 @@
     box-shadow: var(--shadow-soft);
   }
   .glass {
-    background: rgba(14,18,48,0.6);
+    background: var(--card-a);
     backdrop-filter: blur(10px);
     border: 1px solid rgba(227,182,91,0.1);
   }
@@ -166,13 +225,13 @@
   .text-warning { color: var(--warning); }
 
   .gradient-text {
-    background: linear-gradient(170deg, #FFF6DC 0%, #E8C77A 55%, #C9953F 100%);
+    background: linear-gradient(170deg, var(--grad-a) 0%, var(--grad-b) 55%, var(--grad-c) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .gold-text {
-    background: linear-gradient(135deg, #FFE3A0 0%, #E3B65B 50%, #B9822F 100%);
+    background: linear-gradient(135deg, var(--grad-b) 0%, var(--primary) 60%, var(--grad-c) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -200,13 +259,13 @@
   .card-glow {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, rgba(20,26,64,0.78), rgba(11,14,38,0.78));
-    border: 1px solid rgba(227,182,91,0.18);
-    box-shadow: var(--shadow-soft), 0 1px 0 rgba(255,235,190,0.07) inset;
+    background: linear-gradient(180deg, var(--card-a), var(--card-b));
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-soft), 0 1px 0 var(--card-inset) inset;
     transition: transform 0.3s cubic-bezier(0.2,0.8,0.2,1), border-color 0.3s ease;
     border-radius: 1.25rem;
   }
-  .card-glow:hover { transform: translateY(-4px); border-color: rgba(227,182,91,0.4); }
+  .card-glow:hover { transform: translateY(-4px); border-color: var(--primary); }
   .card-glow::after {
     content: "";
     position: absolute;

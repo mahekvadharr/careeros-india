@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { REALMS } from "@/lib/journey";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, Sparkles, X } from "lucide-react";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 const StoryScene = lazy(() => import("@/components/journey/StoryScene"));
 
@@ -13,36 +14,36 @@ export const Route = createFileRoute("/_authenticated/welcome")({
 });
 
 const ALLIES = [
-  ["The Oracle", "AI Mentor", "Ask anything, any time. Your guide through doubt."],
+  ["The Oracle", "AI Mentor", "Ask anything, anytime. Like a senior who actually replies."],
   ["The Star Chart", "Career GPS", "A semester-by-semester map to your target role."],
   ["Daily Quests", "Weekly Mission", "Small tasks that keep your streak flame alive."],
   ["The Armory", "Resume Analyzer", "Sharpen your resume before the final gates."],
   ["The Seer's Lens", "Skill Gap", "Reveals exactly which skills you still lack."],
-  ["Trial of Readiness", "Readiness Score", "A real score of how ready you are, from what you actually did."],
+  ["Trial of Readiness", "Readiness Score", "Your real readiness score, based on what you actually did."],
 ];
 
 const CHAPTERS = [
   { kicker: "Prologue", title: "Welcome to Aurania", body: [
-    "Beyond résumés, rankings and endless advice lies Aurania, a land of floating realms where every student is born a hero.",
-    "Far beyond the last realm stands the Castle of Destiny. That is your dream career. Most heroes wander without a map. You won't have to.",
+    "Between the reels, the group chats and the “just get a job” advice lies Aurania: a land of floating realms where every student starts as the main character.",
+    "Far past the last realm stands the Castle of Destiny. That's your dream career. Most people wander around hoping to get there. You're about to get an actual map.",
   ] },
-  { kicker: "Chapter I", title: "You Are the Hero", body: [
-    "You begin by forging your hero: a boy or a girl, styled any way you like, in 3D.",
-    "Then you tell the realm who you are: your semester, your knowledge, your confidence, where you honestly stand, your dream companies, and the big, scary dream. The more honest you are, the sharper your map.",
+  { kicker: "Chapter I", title: "You're the Main Character", body: [
+    "First, build your hero in 3D. Boy or girl, cap or no cap, glasses, beard, hair, fit, all yours.",
+    "Then tell the realm who you really are: your semester, your skill level, your confidence, where you honestly stand right now, your dream companies, and the big scary dream. No judgment here. The more real you are, the better your map gets.",
   ] },
   { kicker: "Chapter II", title: "Five Realms Await", body: [
     "Your journey crosses five floating realms. Each one is generated from your own goals, so no two heroes walk the same path.",
   ], realms: true },
   { kicker: "Chapter III", title: "Checkpoints & Seals", body: [
-    "Every realm holds 3-4 checkpoints, real tasks that build real skills. The last one is a boss.",
-    "Clear every checkpoint to break the seal on the next realm. No skipping, no shortcuts. Each clear earns XP, raises your level from Wanderer toward Legend, and keeps your streak flame burning.",
+    "Every realm has 3-4 checkpoints: real tasks that build real skills. The last one is a boss fight.",
+    "Clear them all to break the seal on the next realm. No skipping ahead, no shortcuts. Each clear earns XP, levels you up from Wanderer toward Legend, and keeps your streak flame alive. Miss a day and the flame resets, so lock in.",
   ] },
-  { kicker: "Chapter IV", title: "Your Allies", body: [
-    "You do not walk alone. Every tool in CareerOS is an ally on the road:",
+  { kicker: "Chapter IV", title: "Your Squad", body: [
+    "You're not doing this solo. Every tool in CareerOS is an ally on the quest:",
   ], allies: true },
-  { kicker: "Epilogue", title: "Your Legend Begins", body: [
-    "The gates are open, the bridges are waiting, and the Castle of Destiny is lit for you.",
-    "Forge your hero and take your first step.",
+  { kicker: "Epilogue", title: "Your Arc Starts Now", body: [
+    "The gates are open, the bridges are lit, and the Castle of Destiny is waiting.",
+    "Forge your hero and take the first step. Future you is already rooting for you.",
   ], final: true },
 ];
 
@@ -92,9 +93,12 @@ function Welcome() {
       )}
       <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-background via-background/20 to-background/40" />
 
-      <button onClick={() => finish("/persona")} className="absolute top-4 right-4 z-10 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border border-border/60 rounded-full px-3 py-1.5 bg-background/60 backdrop-blur">
-        Skip story <X className="h-3 w-3" />
-      </button>
+      <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <ThemeSwitcher />
+        <button onClick={() => finish("/persona")} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground border border-border/60 rounded-full px-3 py-1.5 bg-background/60 backdrop-blur">
+          Skip story <X className="h-3 w-3" />
+        </button>
+      </div>
 
       <div className="absolute inset-x-0 bottom-0 z-10 px-4 pb-5 sm:pb-8 flex justify-center">
         <div key={ch} className="story-in card w-full max-w-2xl p-5 sm:p-7 max-h-[78vh] overflow-y-auto">

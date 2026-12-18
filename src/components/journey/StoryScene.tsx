@@ -1,13 +1,13 @@
 import { useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Stars } from "@react-three/drei";
+import SceneSky from "./SceneSky";
 import * as THREE from "three";
 import Avatar3D from "./Avatar3D";
 import { Island, Bridge, realmPos } from "./WorldScene";
 import { REALMS } from "@/lib/journey";
 import { DEFAULT_AVATAR } from "@/lib/avatar";
 
-const HERO = { ...DEFAULT_AVATAR, body: "girl" as const, hairStyle: "ponytail" as const, outfit: "armor" as const, accessory: "cape" as const, hairColor: "#6c5ce7" };
+const HERO = { ...DEFAULT_AVATAR, body: "girl" as const, hat: "none" as const, facial: "none" as const, glasses: "off" as const, hairStyle: "ponytail" as const, outfit: "armor" as const, accessory: "cape" as const, hairColor: "#6c5ce7" };
 
 // Camera position + look-at target per chapter.
 function shots() {
@@ -44,12 +44,9 @@ export default function StoryScene({ chapter }: { chapter: number }) {
     return i < cur ? "cleared" : i === cur ? "current" : "locked";
   };
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [2, 9, -30 + 30], fov: 50 }} gl={{ antialias: false, powerPreference: "low-power" }}
-      onCreated={({ scene, camera }) => { scene.fog = new THREE.Fog("#070916", 24, 80); camera.position.set(p[0].x + 2, 9, p[0].z + 30); }}>
-      <color attach="background" args={["#070916"]} />
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[8, 14, 6]} intensity={1} color="#c7d4ff" />
-      <Stars radius={120} depth={60} count={2000} factor={5} fade speed={0.5} />
+    <Canvas dpr={[1, 1.5]} camera={{ position: [2, 9, 0], fov: 50 }} gl={{ antialias: false, powerPreference: "low-power" }}
+      onCreated={({ camera }) => { camera.position.set(p[0].x + 2, 9, p[0].z + 30); }}>
+      <SceneSky stars={2000} />
       {REALMS.map((r, i) => (
         <Island key={r.no} idx={i} realm={undefined} color={r.color} theme={r.theme} name={r.name}
           state={stateFor(i)} selected={false} showLabel={false} onSelect={() => {}} />

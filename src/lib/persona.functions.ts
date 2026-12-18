@@ -115,7 +115,7 @@ export const generateRealms = createServerFn({ method: "POST" })
 
     const sys = `You design a gamified 5-realm career journey for an Indian engineering student. Realms in order:
 ${REALMS.map((r) => `${r.no}. ${r.name} — ${r.focus}`).join("\n")}
-Each realm has 3-4 concrete checkpoints (tasks that take 1-6 hours each, specific and verifiable, e.g. "Solve 10 array problems on LeetCode"). Difficulty must climb. The LAST checkpoint of each realm is a boss challenge that proves the realm. Tailor everything to the student's target career, semester, knowledge level, current standing and dream. Never invent URLs.`;
+Each realm has 3-4 concrete checkpoints (tasks that take 1-6 hours each, specific and verifiable, e.g. "Solve 10 array problems on LeetCode"). Difficulty must climb. The LAST checkpoint of each realm is a boss challenge that proves the realm. Tailor everything to the student's target career, semester, knowledge level, current standing and dream. Never invent URLs. Tone: friendly and slightly casual, written for Indian Gen Z college students. Keep checkpoint titles clear and professional; the realm story lines may be playful and light (no cringe, no heavy slang).`;
     const user = `Hero: ${persona.hero_name ?? "Student"}. Archetype: ${persona.archetype}. Stage: ${persona.stage}. Semester: ${persona.semester}. Knowledge level (1-5): ${persona.knowledge_level}. Confidence (1-10): ${persona.confidence_level}.
 Target career: ${profile?.target_career ?? "?"}. Dream companies: ${(profile?.dream_companies ?? []).join(", ")}.
 Current skills: ${(profile?.current_skills ?? []).join(", ") || "none listed"}.

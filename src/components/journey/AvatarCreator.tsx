@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls, Stars } from "@react-three/drei";
+import { OrbitControls } from "@react-three/drei";
+import SceneSky from "./SceneSky";
+import { SCENE, useTheme } from "@/lib/theme";
 import Avatar3D from "./Avatar3D";
 import {
   type AvatarConfig, SKIN_TONES, HAIR_COLORS, OUTFIT_COLORS, PANTS_COLORS, AURAS,
-  HAIR_STYLES, OUTFITS, ACCESSORIES, randomAvatar,
+  HAIR_STYLES, OUTFITS, ACCESSORIES, HATS, GLASSES, FACIALS, randomAvatar,
 } from "@/lib/avatar";
 import { Button } from "@/components/ui/button";
 import { Shuffle } from "lucide-react";
@@ -50,26 +52,25 @@ function Chips<T extends string>({ label, options, value, onChange }: { label: s
 }
 
 export default function AvatarCreator({ value, onChange }: { value: AvatarConfig; onChange: (a: AvatarConfig) => void }) {
+  const T = SCENE[useTheme()];
   const set = <K extends keyof AvatarConfig>(k: K, v: AvatarConfig[K]) => onChange({ ...value, [k]: v });
   return (
     <div className="grid lg:grid-cols-2 gap-5">
       <div className="card overflow-hidden h-[380px] lg:h-[520px] relative">
-        <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.6, 4.2], fov: 40 }} gl={{ antialias: true }}>
-          <color attach="background" args={["#0a0d18"]} />
-          <ambientLight intensity={0.8} />
-          <directionalLight position={[3, 5, 4]} intensity={1.3} />
-          <pointLight position={[-3, 2, -2]} intensity={12} color={value.aura} distance={9} />
-          <Stars radius={30} depth={20} count={500} factor={2} fade speed={0.6} />
+        <Canvas dpr={[1, 1.75]} camera={{ position: [0, 1.7, 5], fov: 38 }} gl={{ antialias: true }}>
+          <SceneSky stars={400} />
+          <pointLight position={[-3, 2, 2]} intensity={14} color={value.aura} distance={10} />
           <Suspense fallback={null}>
-            <group position={[0, -0.2, 0]}>
-              <mesh position={[0, -0.04, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-                <circleGeometry args={[1.1, 40]} />
-                <meshStandardMaterial color="#141a33" />
-              </mesh>
+            <group position={[0, -0.55, 0]}>
+              {/* soft rounded set pieces, like a 3D illustration */}
+              <mesh position={[-1.5, 0.35, -1.2]}><sphereGeometry args={[0.7, 24, 16]} /><meshStandardMaterial color="#a8d46a" roughness={0.6} /></mesh>
+              <mesh position={[1.6, 0.25, -1.4]}><sphereGeometry args={[0.55, 24, 16]} /><meshStandardMaterial color="#8fc2ff" roughness={0.6} /></mesh>
+              <mesh position={[0, 0.2, -3.4]}><torusGeometry args={[2.0, 0.2, 16, 48, Math.PI]} /><meshStandardMaterial color="#e9d9bd" roughness={0.6} /></mesh>
+              <mesh position={[0, -0.06, 0]}><cylinderGeometry args={[1.05, 1.15, 0.22, 40]} /><meshStandardMaterial color={T.pedestal} roughness={0.7} /></mesh>
               <Avatar3D config={value} />
             </group>
           </Suspense>
-          <OrbitControls enablePan={false} minDistance={2.6} maxDistance={6} target={[0, 1, 0]} autoRotate autoRotateSpeed={1.6} maxPolarAngle={Math.PI / 2} />
+          <OrbitControls enablePan={false} minDistance={3} maxDistance={7} target={[0, 1.0, 0]} autoRotate autoRotateSpeed={1.4} maxPolarAngle={Math.PI / 2} />
         </Canvas>
         <p className="absolute bottom-2 left-3 text-[11px] text-muted-foreground pointer-events-none">Drag to rotate · scroll to zoom</p>
       </div>
@@ -87,7 +88,10 @@ export default function AvatarCreator({ value, onChange }: { value: AvatarConfig
         <Chips label="Outfit" options={OUTFITS} value={value.outfit} onChange={(v) => set("outfit", v)} />
         <Swatches label="Outfit colour" colors={OUTFIT_COLORS} value={value.outfitColor} onChange={(c) => set("outfitColor", c)} />
         <Swatches label="Pants" colors={PANTS_COLORS} value={value.pantsColor} onChange={(c) => set("pantsColor", c)} />
-        <Chips label="Accessory" options={ACCESSORIES} value={value.accessory} onChange={(v) => set("accessory", v)} />
+        <Chips label="Hat" options={HATS} value={value.hat} onChange={(v) => set("hat", v)} />
+        <Chips label="Glasses" options={GLASSES} value={value.glasses} onChange={(v) => set("glasses", v)} />
+        <Chips label="Facial hair" options={FACIALS} value={value.facial} onChange={(v) => set("facial", v)} />
+        <Chips label="Extra" options={ACCESSORIES} value={value.accessory} onChange={(v) => set("accessory", v)} />
         <Swatches label="Aura" colors={AURAS} value={value.aura} onChange={(c) => set("aura", c)} />
       </div>
     </div>

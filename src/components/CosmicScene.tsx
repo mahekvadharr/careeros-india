@@ -1,11 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { useTheme, type ThemeId } from "@/lib/theme";
 
-function Aurora() {
+const PAL: Record<ThemeId, { c1: string; c2: string; k1: number; k2: number; star: string; starO: number; cr1: string; cr2: string; crO: number }> = {
+  night: { c1: "#c7a15c", c2: "#2e52bf", k1: 0.16, k2: 0.30, star: "#cfd8ff", starO: 0.8, cr1: "#c6a15b", cr2: "#3a5bd9", crO: 0.35 },
+  day:   { c1: "#ffb3d1", c2: "#8fc6ff", k1: 0.35, k2: 0.40, star: "#ffffff", starO: 0.0, cr1: "#ff8fb8", cr2: "#7fb2ff", crO: 0.35 },
+  dusk:  { c1: "#ff6bb5", c2: "#6a4cff", k1: 0.22, k2: 0.38, star: "#ffd9f3", starO: 0.85, cr1: "#ff6bb5", cr2: "#8f6bff", crO: 0.4 },
+};
+
+function Aurora({ theme }: { theme: ThemeId }) {
   const mat = useRef<THREE.ShaderMaterial>(null);
-  const uniforms = useMemo(() => ({ uTime: { value: 0 } }), []);
-  useFrame((s) => { if (mat.current) mat.current.uniforms.uTime.value = s.clock.elapsedTime; });
+  const uniforms = useMemo(() => ({ uTime: { value: 0 }, uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uK1: { value: 0.16 }, uK2: { value: 0.3 } }), []);
+  useFrame((s) => {
+    if (!mat.current) return;
+    const u = mat.current.uniforms; const p = PAL[theme];
+    u.uTime.value = s.clock.elapsedTime;
+    u.uC1.value.set(p.c1); u.uC2.value.set(p.c2); u.uK1.value = p.k1; u.uK2.value = p.k2;
+  });
   return (
     <mesh position={[0, 0, -30]} scale={[90, 50, 1]}>
       <planeGeometry args={[1, 1, 1, 1]} />
@@ -16,16 +28,14 @@ function Aurora() {
         depthWrite={false}
         vertexShader={`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`}
         fragmentShader={`
-          varying vec2 vUv; uniform float uTime;
+          varying vec2 vUv; uniform float uTime; uniform vec3 uC1; uniform vec3 uC2; uniform float uK1; uniform float uK2;
           void main(){
             vec2 p = vUv;
             float w1 = sin(p.x*6.0 + uTime*0.25) * 0.5 + 0.5;
             float w2 = sin(p.x*3.0 - uTime*0.18 + 1.5) * 0.5 + 0.5;
             float band1 = smoothstep(0.55, 0.0, abs(p.y - (0.62 + w1*0.12)));
             float band2 = smoothstep(0.45, 0.0, abs(p.y - (0.35 + w2*0.1)));
-            vec3 gold = vec3(0.78, 0.63, 0.36);
-            vec3 blue = vec3(0.18, 0.32, 0.75);
-            vec3 col = gold * band1 * 0.16 + blue * band2 * 0.30;
+            vec3 col = uC1 * band1 * uK1 + uC2 * band2 * uK2;
             gl_FragColor = vec4(col, (band1 + band2) * 0.5);
           }
         `}
@@ -34,7 +44,7 @@ function Aurora() {
   );
 }
 
-function Stars({ pointer }: { pointer: React.MutableRefObject<{ x: number; y: number }> }) {
+function Stars({ pointer, theme }: { pointer: React.MutableRefObject<{ x: number; y: number }>; theme: ThemeId }) {
   const ref = useRef<THREE.Points>(null);
   const geo = useMemo(() => {
     const n = 1400;
@@ -56,12 +66,12 @@ function Stars({ pointer }: { pointer: React.MutableRefObject<{ x: number; y: nu
   });
   return (
     <points ref={ref} geometry={geo}>
-      <pointsMaterial size={0.16} color="#cfd8ff" transparent opacity={0.8} sizeAttenuation depthWrite={false} />
+      <pointsMaterial size={0.16} color={PAL[theme].star} transparent opacity={PAL[theme].starO} sizeAttenuation depthWrite={false} />
     </points>
   );
 }
 
-function Crystals({ pointer }: { pointer: React.MutableRefObject<{ x: number; y: number }> }) {
+function Crystals({ pointer, theme }: { pointer: React.MutableRefObject<{ x: number; y: number }>; theme: ThemeId }) {
   const group = useRef<THREE.Group>(null);
   const items = useMemo(
     () => Array.from({ length: 9 }, (_, i) => ({
@@ -89,7 +99,7 @@ function Crystals({ pointer }: { pointer: React.MutableRefObject<{ x: number; y:
       {items.map((it, i) => (
         <mesh key={i} position={[it.x, it.y, it.z]} scale={it.s}>
           <octahedronGeometry args={[1, 0]} />
-          <meshBasicMaterial color={it.gold ? "#c6a15b" : "#3a5bd9"} wireframe transparent opacity={0.35} />
+          <meshBasicMaterial color={it.gold ? PAL[theme].cr1 : PAL[theme].cr2} wireframe transparent opacity={PAL[theme].crO} />
         </mesh>
       ))}
     </group>
@@ -97,6 +107,7 @@ function Crystals({ pointer }: { pointer: React.MutableRefObject<{ x: number; y:
 }
 
 export default function CosmicScene() {
+  const theme = useTheme();
   const pointer = useRef({ x: 0, y: 0 });
   const [visible, setVisible] = useState(true);
   useEffect(() => {
@@ -117,9 +128,9 @@ export default function CosmicScene() {
       gl={{ antialias: false, alpha: true, powerPreference: "low-power" }}
       style={{ background: "transparent" }}
     >
-      <Aurora />
-      <Stars pointer={pointer} />
-      <Crystals pointer={pointer} />
+      <Aurora theme={theme} />
+      <Stars pointer={pointer} theme={theme} />
+      <Crystals pointer={pointer} theme={theme} />
     </Canvas>
   );
 }

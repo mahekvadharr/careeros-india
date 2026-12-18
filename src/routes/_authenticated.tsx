@@ -7,6 +7,7 @@ import { getProfile } from "@/lib/profile.functions";
 import { AppSidebar } from "@/components/AppSidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Loader2, User } from "lucide-react";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -106,6 +107,7 @@ function AuthenticatedLayout() {
                 Aurania · Realm of {profile?.target_career ?? "Engineering"}
               </p>
             </div>
+            <ThemeSwitcher />
             {/* User avatar/name */}
             <Link to="/profile" className="flex items-center gap-2 rounded-lg hover:bg-accent px-2 py-1.5 transition-colors shrink-0">
               <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/20 grid place-items-center">

@@ -8,6 +8,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { CosmicBackground } from "@/components/CosmicBackground";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -59,10 +60,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     scripts: GA_ID
       ? [
+          { children: THEME_BOOT_SCRIPT },
           { src: `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`, async: true },
           { children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');` },
         ]
-      : [],
+      : [{ children: THEME_BOOT_SCRIPT }],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/careeros-logo-clean.svg" },
       { rel: "shortcut icon", href: "/careeros-logo-clean.svg" },
@@ -80,7 +82,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head><HeadContent /></head>
       <body>
         {children}

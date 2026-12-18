@@ -59,7 +59,7 @@ function PersonaPage() {
     if (!data || hydrated) return;
     const p = data.persona;
     const pr = data.profile;
-    if (p?.avatar) setAvatar(normalizeAvatar(p.avatar));
+    if (p?.avatar) setAvatar(normalizeAvatar(p.avatar as Record<string, unknown>));
     setHeroName(p?.hero_name ?? pr?.full_name?.split(" ")[0] ?? "");
     if (p?.archetype) setArchetype(p.archetype);
     if (p?.stage) setStage(p.stage);
@@ -116,7 +116,7 @@ function PersonaPage() {
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <p className="text-xs uppercase tracking-[0.3em] text-gold mb-2">Step {step + 1} of {STEPS.length} · {STEPS[step]}</p>
       <h1 className="font-display text-3xl sm:text-4xl gradient-text mb-6">
-        {step === 0 ? "Create your hero" : step === 1 ? "Who are you?" : step === 2 ? "Where do you stand?" : "What are you chasing?"}
+        {step === 0 ? "Create your hero" : step === 1 ? "Who are you?" : step === 2 ? "Be honest. Where are you at?" : "What are you chasing?"}
       </h1>
       <div className="flex gap-2 mb-8">
         {STEPS.map((_, i) => <div key={i} className={`h-1 flex-1 rounded-full ${i <= step ? "bg-primary" : "bg-border"}`} />)}
@@ -163,7 +163,7 @@ function PersonaPage() {
           <Label>Confidence: {confidence}/10</Label>
           <Slider min={1} max={10} step={1} value={[confidence]} onValueChange={(v) => setConfidence(v[0])} />
           <Label>Where do you honestly stand right now?</Label>
-          <Textarea value={standing} onChange={(e) => setStanding(e.target.value)} maxLength={400} rows={4} placeholder="e.g. I know basic Python and HTML, built one small project, never solved a LeetCode problem, scared of interviews." />
+          <Textarea value={standing} onChange={(e) => setStanding(e.target.value)} maxLength={400} rows={4} placeholder="e.g. I know basic Python and HTML, built one tiny project, never touched LeetCode, interviews terrify me. (No judgment, this is just your starting point.)" />
         </div>
       )}
 
@@ -176,7 +176,7 @@ function PersonaPage() {
           <Label>Ambition</Label>
           <Input value={ambition} onChange={(e) => setAmbition(e.target.value)} maxLength={200} placeholder="Where do you want to be in 5 years?" />
           <Label>Your big, scary dream</Label>
-          <Textarea value={bigDream} onChange={(e) => setBigDream(e.target.value)} maxLength={300} rows={2} placeholder="The one you almost feel silly saying out loud." />
+          <Textarea value={bigDream} onChange={(e) => setBigDream(e.target.value)} maxLength={300} rows={2} placeholder="The one you'd normally only say to your pillow." />
           <Label>Your goal, in one sentence</Label>
           <Textarea value={goal} onChange={(e) => setGoal(e.target.value)} maxLength={400} rows={2} placeholder="By the end of 6th semester I will..." />
           <Label>Aims (comma separated)</Label>

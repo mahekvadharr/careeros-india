@@ -52,7 +52,7 @@ function JourneyPage() {
 
   const persona = data?.persona;
   const realms = data?.realms ?? [];
-  const avatar = normalizeAvatar(persona?.avatar as never);
+  const avatar = normalizeAvatar(persona?.avatar as Record<string, unknown> | undefined);
   const { currentNo, allCleared } = realmState(realms);
   const xp = data?.profile?.xp ?? 0;
   const lv = levelFromXp(xp);
@@ -69,8 +69,8 @@ function JourneyPage() {
     onSuccess: (res) => {
       if (res.alreadyDone) return;
       const after = levelFromXp(res.totalXp ?? 0);
-      if (res.realmCleared) toast.success(`REALM CLEARED! +${res.xpAwarded} XP. The next realm is unsealed.`, { duration: 7000 });
-      else if (after.level > lv.level) toast.success(`LEVEL UP! You are now a ${after.title} (Lv ${after.level})`, { duration: 6000 });
+      if (res.realmCleared) toast.success(`REALM CLEARED! +${res.xpAwarded} XP. Next realm unsealed, you're cooking.`, { duration: 7000 });
+      else if (after.level > lv.level) toast.success(`LEVEL UP! You're now a ${after.title} (Lv ${after.level})`, { duration: 6000 });
       else toast.success(`${res.boss ? "Boss defeated" : "Checkpoint cleared"} · +${res.xpAwarded} XP`);
       qc.invalidateQueries({ queryKey: ["journey"] });
       qc.invalidateQueries({ queryKey: ["profile"] });
@@ -124,7 +124,7 @@ function JourneyPage() {
       {realms.length === 0 ? (
         <div className="card p-10 text-center">
           <Swords className="h-9 w-9 mx-auto text-gold mb-3" />
-          <p className="mb-4 text-muted-foreground">Your hero is ready. Forge the five realms of your journey from your goals.</p>
+          <p className="mb-4 text-muted-foreground">Your hero is ready. Now let's forge the five realms of your journey from your goals.</p>
           <Button onClick={() => gen.mutate()} disabled={gen.isPending}>
             {gen.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
             {gen.isPending ? "The oracle is drawing your map…" : "Forge my realms"}

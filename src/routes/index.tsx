@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ArrowRight, Sparkles, Compass, Calendar, Briefcase, FileText, Mic, Wrench, Target, Check, Clock, Twitter, Linkedin, Github } from "lucide-react";
 
@@ -77,6 +78,7 @@ function Landing() {
             <a href="#faq" className="hover:text-foreground transition-colors">FAQ</a>
           </div>
           <div className="flex items-center gap-2">
+            <ThemeSwitcher className="mr-1" />
             <Link to="/auth"><Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">Sign in</Button></Link>
             <Link to="/auth">
               <Button size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-full shadow-gold px-5">
