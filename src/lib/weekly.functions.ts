@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { callGemini } from "./ai.server";
+import { calcReadiness } from "./readiness.server";
 
 const WEEKLY_TOOL = {
   type: "function",
@@ -186,5 +187,7 @@ export const toggleWeeklyTask = createServerFn({ method: "POST" })
         .update({ xp: totalXp, streak_days: streakDays, last_active_date: today })
         .eq("user_id", userId);
     }
+    // keep career/readiness score live as tasks change (best-effort)
+    try { await calcReadiness(supabase, userId); } catch { /* ignore */ }
     return { tasks, xpAwarded, streakDays, totalXp };
   });

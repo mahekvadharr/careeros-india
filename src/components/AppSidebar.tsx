@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, Compass, Calendar, FileText, Briefcase, MessageCircle, Mic, Wrench, Target, Settings, LogOut, Gauge, Sparkles, ChevronRight, User, Send } from "lucide-react";
+import { Home, Compass, Calendar, FileText, Briefcase, MessageCircle, Mic, Wrench, Target, Settings, LogOut, Gauge, Sparkles, ChevronRight, User, Send, Map as MapIcon } from "lucide-react";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarFooter, SidebarHeader, useSidebar } from "@/components/ui/sidebar";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
@@ -8,12 +8,14 @@ import { getProfile } from "@/lib/profile.functions";
 
 const MAIN_ITEMS = [
   { title: "Dashboard",       url: "/dashboard", icon: Home },
+  { title: "Journey",         url: "/journey",   icon: MapIcon },
   { title: "Career GPS",      url: "/roadmap",   icon: Compass },
   { title: "Weekly Mission",  url: "/weekly",    icon: Calendar },
   { title: "Resume Analyzer", url: "/resume",    icon: FileText },
   { title: "Skill Gap",       url: "/skillgap",  icon: Target },
   { title: "Readiness",       url: "/readiness", icon: Gauge },
   { title: "AI Mentor",       url: "/mentor",    icon: MessageCircle },
+  { title: "Persona",          url: "/persona",   icon: Sparkles },
   { title: "Profile",          url: "/profile",   icon: User },
 ];
 

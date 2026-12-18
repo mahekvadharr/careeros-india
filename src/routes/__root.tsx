@@ -42,6 +42,8 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const GA_ID = (import.meta.env.VITE_GA_MEASUREMENT_ID as string | undefined)?.trim();
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
     meta: [
@@ -55,6 +57,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
+    scripts: GA_ID
+      ? [
+          { src: `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`, async: true },
+          { children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${GA_ID}');` },
+        ]
+      : [],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/careeros-logo-clean.svg" },
       { rel: "shortcut icon", href: "/careeros-logo-clean.svg" },
