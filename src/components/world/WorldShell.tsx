@@ -175,7 +175,7 @@ function HubCards({ name, realms, currentNo, generated, hasPersona, go, worldOn,
     <>
       {/* scrim so text stays readable over any mood */}
       <div className="fixed inset-y-0 right-0 w-full lg:w-[58%] z-10 pointer-events-none bg-gradient-to-l from-black/85 via-black/60 lg:via-black/50 to-transparent" />
-      <div className="fixed z-20 inset-x-0 top-16 bottom-24 overflow-y-auto scroll-slim lg:left-auto lg:right-0 lg:w-[46%] px-5 sm:px-8 lg:pr-14 text-white">
+      <div className="fixed z-20 inset-x-0 top-36 lg:top-16 bottom-24 overflow-y-auto scroll-slim lg:left-auto lg:right-0 lg:w-[46%] px-5 sm:px-8 lg:pr-14 text-white">
         <p className="inline-flex items-center gap-2 text-[13px] text-white/85 mb-4"><span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />{meta.purpose} · Act {meta.act}</p>
         <h1 className="font-editorial text-[44px] sm:text-6xl leading-[0.98]">
           Level {lvl.level},<br />{lvl.title}.<br /><em style={{ color: meta.color }}>{meta.name}.</em>
@@ -221,21 +221,28 @@ function HubCards({ name, realms, currentNo, generated, hasPersona, go, worldOn,
         {!worldOn && <p className="mt-4 text-xs text-white/60">Lightweight mode is on. Use the map button below to jump anywhere.</p>}
       </div>
 
-      {/* Persona card, bottom-left, facing the levels */}
-      {hasPersona && (
-        <div className="hidden lg:block fixed z-20 left-8 top-20 w-[300px] rounded-3xl bg-black/40 backdrop-blur-xl border border-white/15 p-4 text-white">
-          <p className="text-[11px] uppercase tracking-[0.25em] text-white/60">Your persona</p>
-          <p className="font-editorial text-3xl leading-tight mt-1">{name}</p>
-          <p className="text-xs text-white/70">{lvl.title}{dream ? ` · heading to ${dream}` : ""}</p>
-          <div className="mt-3 h-1.5 rounded-full bg-white/15 overflow-hidden"><div className="h-full bg-white" style={{ width: `${lvl.pct}%` }} /></div>
-          <div className="mt-1 flex justify-between text-[11px] text-white/60"><span>{lvl.xpIntoLevel}/{lvl.xpForNext} XP</span><span>🔥 {streak}-day streak</span></div>
-          <div className="mt-3 flex gap-2 text-xs">
-            <button onClick={() => go("/persona")} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Edit look</button>
-            <button onClick={() => go("/achievements")} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Achievements</button>
-            <button onClick={() => shareHeroCard({ name, title: lvl.title, level: lvl.level, xp, pct: lvl.pct, realm: meta.name, realmColor: meta.color, dream, done: doneCp, total: totalCp, streak, archetype: "" })} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Share</button>
-          </div>
+      {/* Persona card: always visible. Left on desktop, top strip on mobile */}
+      <div className="fixed z-20 left-3 right-3 top-16 lg:right-auto lg:left-8 lg:top-20 lg:w-[310px] rounded-3xl bg-black/50 backdrop-blur-xl border border-white/20 p-3 lg:p-4 text-white flex lg:block items-center gap-3">
+        <span className="h-14 w-14 lg:h-20 lg:w-20 shrink-0 rounded-2xl lg:rounded-3xl grid place-items-center font-editorial text-3xl lg:text-5xl bg-gradient-to-br from-white/30 to-white/5 border border-white/25 lg:mb-3">{name.charAt(0).toUpperCase()}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[10px] uppercase tracking-[0.25em] text-white/60">Your persona</p>
+          <p className="font-editorial text-2xl lg:text-3xl leading-tight truncate">{hasPersona ? name : "No hero yet"}</p>
+          <p className="text-xs text-white/70 truncate">{hasPersona ? `${lvl.title}${dream ? ` · heading to ${dream}` : ""}` : "Make your character to start your journey"}</p>
+          {hasPersona ? (
+            <>
+              <div className="mt-2 h-1.5 rounded-full bg-white/15 overflow-hidden"><div className="h-full bg-white" style={{ width: `${lvl.pct}%` }} /></div>
+              <div className="mt-1 flex justify-between text-[11px] text-white/60"><span>{lvl.xpIntoLevel}/{lvl.xpForNext} XP</span><span>🔥 {streak}-day streak</span></div>
+              <div className="hidden lg:flex mt-3 gap-2 text-xs">
+                <button onClick={() => go("/persona")} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Edit look</button>
+                <button onClick={() => go("/achievements")} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Achievements</button>
+                <button onClick={() => shareHeroCard({ name, title: lvl.title, level: lvl.level, xp, pct: lvl.pct, realm: meta.name, realmColor: meta.color, dream, done: doneCp, total: totalCp, streak, archetype: "" })} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Share</button>
+              </div>
+            </>
+          ) : (
+            <button onClick={() => go("/persona")} className="pill-light mt-2 px-4 py-2 text-xs">Create my hero →</button>
+          )}
         </div>
-      )}
+      </div>
     </>
   );
 }
