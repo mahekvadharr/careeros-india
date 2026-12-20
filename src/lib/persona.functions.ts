@@ -160,8 +160,8 @@ export const generateRealms = createServerFn({ method: "POST" })
     const brief = await loadHero(sb, userId);
     const m = REALMS.slice(0, 5);
     const sys = `You design a gamified 5-realm career journey (Act I: student to dream job) for an Indian engineering student. Realms in order:
-${m.map((r) => `${r.no}. ${r.name} — ${r.focus}`).join("\n")}
-Each realm has 3-4 concrete checkpoints (tasks of 1-6 hours each, specific and verifiable, e.g. "Solve 10 array problems on LeetCode"). Difficulty must climb. The LAST checkpoint of each realm is a boss challenge that proves the realm. Tailor everything to the student's target career, semester, knowledge level, current standing and dream. ${TONE}`;
+${m.map((r) => `${r.no}. ${r.name} (${r.purpose}) — ${r.focus}`).join("\n")}
+Each realm has a distinct PURPOSE (shown in brackets); every checkpoint must serve that purpose and nothing else. Each realm has 3-4 concrete checkpoints (tasks of 1-6 hours each, specific and verifiable, e.g. "Solve 10 array problems on LeetCode"). Difficulty must climb. The LAST checkpoint of each realm is a boss challenge that proves the realm. Tailor everything to the student's target career, semester, knowledge level, current standing and dream. ${TONE}`;
     const rows = await forge(sb, userId, 1, sys, brief);
     await sb.from("journey_levels").delete().eq("user_id", userId);
     const { error } = await sb.from("journey_levels").insert(rows);
@@ -169,7 +169,7 @@ Each realm has 3-4 concrete checkpoints (tasks of 1-6 hours each, specific and v
     return { ok: true };
   });
 
-// Act II: life after the Castle of Destiny (offer, first job, craft, network, legacy).
+// Act II: life after the Castle of Mastery (offer, first job, craft, network, legacy).
 export const generateActTwo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -178,13 +178,13 @@ export const generateActTwo = createServerFn({ method: "POST" })
     const { data: lv } = await sb.from("journey_levels").select("level_no, checkpoints").eq("user_id", userId).order("level_no");
     const list = (lv ?? []) as Array<{ level_no: number; checkpoints: Checkpoint[] }>;
     const act1 = list.filter((l) => l.level_no <= 5);
-    if (act1.length < 5 || !act1.every((l) => l.checkpoints.every((c) => c.done))) throw new Error("Clear Act I first. The Castle of Destiny must fall before Act II opens.");
+    if (act1.length < 5 || !act1.every((l) => l.checkpoints.every((c) => c.done))) throw new Error("Clear Act I first. The Castle of Mastery must fall before Act II opens.");
     if (list.some((l) => l.level_no >= 6)) return { ok: true, already: true };
 
     const brief = await loadHero(sb, userId);
     const m = REALMS.slice(5, 10);
     const sys = `You design Act II of a gamified career journey for an Indian engineer who has just cleared Act I (landed or nearly landed their dream role). Realms in order:
-${m.map((r) => `${r.no}. ${r.name} — ${r.focus}`).join("\n")}
+${m.map((r) => `${r.no}. ${r.name} (${r.purpose}) — ${r.focus}`).join("\n")}
 Each realm has 3-4 concrete checkpoints (1-6 hours each, specific and verifiable). Difficulty climbs. The LAST checkpoint of each realm is a boss challenge. Make it practical: offer comparison and negotiation, first-90-days habits, deepening craft in their target career, mentoring/networking/building in public, and long-term leadership or specialisation. ${TONE}`;
     const rows = await forge(sb, userId, 6, sys, brief);
     const { error } = await sb.from("journey_levels").insert(rows);

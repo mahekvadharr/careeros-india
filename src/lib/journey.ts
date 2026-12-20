@@ -25,16 +25,16 @@ export const LEVEL_TITLES = [
 ];
 
 export const REALMS = [
-  { no: 1, act: 1, name: "Village of Beginnings", theme: "village", color: "#6fcf97", focus: "Foundations and fundamentals" },
-  { no: 2, act: 1, name: "Forest of Skills", theme: "forest", color: "#2fa37a", focus: "Core skills for your target role" },
-  { no: 3, act: 1, name: "Mountain of Projects", theme: "mountain", color: "#7aa2ff", focus: "Build real things" },
-  { no: 4, act: 1, name: "Citadel of Proof", theme: "citadel", color: "#b388ff", focus: "Resume, network, interview prep" },
-  { no: 5, act: 1, name: "Castle of Destiny", theme: "castle", color: "#E3B65B", focus: "Apply, interview, land the dream" },
-  { no: 6, act: 2, name: "Gates of the Offer", theme: "citadel", color: "#ff8a5c", focus: "Negotiate, decide, prepare to join" },
-  { no: 7, act: 2, name: "Guild of First Days", theme: "village", color: "#ff6bb5", focus: "Your first 90 days on the job" },
-  { no: 8, act: 2, name: "Tower of Craft", theme: "mountain", color: "#5fd4ff", focus: "Go deep, become the person people ask" },
-  { no: 9, act: 2, name: "Bridge of Mentors", theme: "forest", color: "#a3e635", focus: "Network, mentor, build in public" },
-  { no: 10, act: 2, name: "Summit of Legends", theme: "castle", color: "#ffd86b", focus: "Lead, specialise, leave a legacy" },
+  { no: 1, act: 1, name: "Village of Knowledge", purpose: "Knowledge Realm", theme: "village", color: "#6fcf97", focus: "Courses and learning: fundamentals, core CS, the theory your target role needs" },
+  { no: 2, act: 1, name: "Forge of Builders", purpose: "Builder's Realm", theme: "forest", color: "#2fa37a", focus: "Projects and practical skills: build and publish real things with the right tools" },
+  { no: 3, act: 1, name: "Mountain of Opportunity", purpose: "Opportunity Realm", theme: "mountain", color: "#7aa2ff", focus: "Internships and applications: resume, profiles, applying, tracking responses" },
+  { no: 4, act: 1, name: "Citadel of Connections", purpose: "Network Realm", theme: "citadel", color: "#b388ff", focus: "Connections and communication: LinkedIn, referrals, cold outreach, talking about your work" },
+  { no: 5, act: 1, name: "Castle of Mastery", purpose: "Mastery Realm", theme: "castle", color: "#E3B65B", focus: "Advanced skills and career readiness: mock interviews, system thinking, placement prep" },
+  { no: 6, act: 2, name: "Gates of the Offer", purpose: "Offer Realm", theme: "citadel", color: "#ff8a5c", focus: "Negotiate, decide, prepare to join" },
+  { no: 7, act: 2, name: "Guild of First Days", purpose: "Onboarding Realm", theme: "village", color: "#ff6bb5", focus: "Your first 90 days on the job" },
+  { no: 8, act: 2, name: "Tower of Craft", purpose: "Craft Realm", theme: "mountain", color: "#5fd4ff", focus: "Go deep, become the person people ask" },
+  { no: 9, act: 2, name: "Bridge of Mentors", purpose: "Mentor Realm", theme: "forest", color: "#a3e635", focus: "Network, mentor, build in public" },
+  { no: 10, act: 2, name: "Summit of Legends", purpose: "Legacy Realm", theme: "castle", color: "#ffd86b", focus: "Lead, specialise, leave a legacy" },
 ] as const;
 export const ACT1_COUNT = 5;
 

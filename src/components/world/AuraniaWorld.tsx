@@ -48,6 +48,11 @@ function Hero({ avatar, dest, heroRef, pointer, walkEnabled }: {
   const [marker, setMarker] = useState<{ p: THREE.Vector3; t: number } | null>(null);
   const markerRef = useRef<THREE.Mesh>(null);
 
+  useEffect(() => {
+    const f = () => { jump.current = 0.7; };
+    window.addEventListener("aurania:celebrate", f);
+    return () => window.removeEventListener("aurania:celebrate", f);
+  }, []);
   useEffect(() => { route.current = buildRoute(heroRef.current.zone, dest); }, [dest.key]); // eslint-disable-line
 
   useFrame((_, dt) => {

@@ -12,6 +12,8 @@ import { isMuted, playSfx, setMuted } from "@/lib/sfx";
 import { startAutoTheme } from "@/lib/theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { WorldUi, webglOk } from "./WorldUi";
+import { oracleSays } from "@/lib/achievements";
+import { shareHeroCard } from "@/lib/herocard";
 
 const AuraniaWorld = lazy(() => import("./AuraniaWorld"));
 
@@ -93,6 +95,7 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
           {menu && (
             <div className="absolute right-0 top-11 w-48 glass-hud rounded-2xl p-1.5 text-sm">
               <Link to="/profile" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><BookOpen className="h-4 w-4" />Profile</Link>
+              <Link to="/achievements" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><Sparkles className="h-4 w-4" />Achievements</Link>
               <Link to="/welcome" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><Scroll className="h-4 w-4" />Replay story</Link>
               <Link to="/pricing" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><CreditCard className="h-4 w-4" />Pricing</Link>
               <button className="w-full flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent text-left" onClick={() => supabase.auth.signOut()}><LogOut className="h-4 w-4" />Sign out</button>
@@ -102,7 +105,7 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
       </header>
 
       {/* Panels */}
-      {isHub && <HubCards name={name} realms={realms} currentNo={currentNo} generated={generated} hasPersona={!!persona} go={go} worldOn={worldOn} />}
+      {isHub && <HubCards name={name} realms={realms} currentNo={currentNo} generated={generated} hasPersona={!!persona} go={go} worldOn={worldOn} streak={data?.profile?.streak_days ?? 0} xp={xp} dream={(data?.profile?.dream_companies?.[0] as string) ?? ""} />}
       {!isHub && (
         <section className={`fixed z-20 glass-hud overflow-y-auto overscroll-contain
           inset-x-0 top-14 bottom-[4.75rem] sm:inset-x-auto sm:right-4 sm:top-16 sm:bottom-24 sm:rounded-3xl
@@ -157,13 +160,18 @@ function DockBtn({ label, Icon, active, onClick }: { label: string; Icon: typeof
   );
 }
 
-function HubCards({ name, realms, currentNo, generated, hasPersona, go, worldOn }: {
+function HubCards({ name, realms, currentNo, generated, hasPersona, go, worldOn, streak, xp, dream }: {
+  streak: number; xp: number; dream: string;
   name: string; realms: { level_no: number; title: string; checkpoints: { id: string; title: string; done: boolean }[] }[];
   currentNo: number; generated: number; hasPersona: boolean; go: (to: string) => void; worldOn: boolean;
 }) {
   const cur = realms.find((r) => r.level_no === currentNo);
   const next = cur?.checkpoints.find((c) => !c.done);
   const meta = REALMS.find((r) => r.no === currentNo);
+  const lvl = levelFromXp(xp);
+  const says = oracleSays({ realms: realms as never, xp, level: lvl.level, streak, hasPersona }, next?.title, meta?.purpose);
+  const doneCp = realms.reduce((a, r) => a + r.checkpoints.filter((c) => c.done).length, 0);
+  const totalCp = realms.reduce((a, r) => a + r.checkpoints.length, 0);
   const hour = new Date().getHours();
   const hi = hour < 5 ? "Up late" : hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
   return (
@@ -180,6 +188,18 @@ function HubCards({ name, realms, currentNo, generated, hasPersona, go, worldOn 
             <button onClick={() => go("/journey")} className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90">Walk there →</button>
           </>
         )}
+      </div>
+      <div className="glass-hud rounded-3xl p-4 flex gap-3 items-start">
+        <span className="h-10 w-10 shrink-0 rounded-full grid place-items-center text-lg bg-gradient-to-br from-sky-400/40 to-violet-500/40 border border-white/20">🔮</span>
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-widest text-gold">The Oracle</p>
+          <p className="text-sm">{says}</p>
+          <div className="flex gap-3 mt-2 text-xs">
+            <button className="text-gold hover:underline" onClick={() => go("/mentor")}>Ask me anything →</button>
+            <button className="text-muted-foreground hover:underline" onClick={() => go("/achievements")}>Achievements</button>
+            <button className="text-muted-foreground hover:underline" onClick={() => shareHeroCard({ name, title: lvl.title, level: lvl.level, xp, pct: lvl.pct, realm: meta?.name ?? "Aurania", realmColor: meta?.color ?? "#6fcf97", dream, done: doneCp, total: totalCp, streak, archetype: "" })}>Share card</button>
+          </div>
+        </div>
       </div>
       <div className="glass-hud rounded-3xl p-4 text-xs text-muted-foreground space-y-1.5">
         <p><b className="text-foreground">Explore:</b> {worldOn ? "tap the ground to walk, tap buildings to open them, tap your hero (try it)." : "use the map button below to jump anywhere."}</p>

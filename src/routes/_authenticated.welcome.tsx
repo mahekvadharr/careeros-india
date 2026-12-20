@@ -25,7 +25,7 @@ const ALLIES = [
 const CHAPTERS = [
   { kicker: "Prologue", title: "Welcome to Aurania", body: [
     "Between the reels, the group chats and the “just get a job” advice lies Aurania: a land of floating realms where every student starts as the main character.",
-    "Far past the last realm stands the Castle of Destiny. That's your dream career. Most people wander around hoping to get there. You're about to get an actual map.",
+    "Far past the last realm stands the Castle of Mastery. That's your dream career. Most people wander around hoping to get there. You're about to get an actual map.",
   ] },
   { kicker: "Chapter I", title: "You're the Main Character", body: [
     "First, build your hero in 3D. Boy or girl, cap or no cap, glasses, beard, hair, fit, all yours.",
@@ -42,7 +42,7 @@ const CHAPTERS = [
     "You're not doing this solo. Every tool in CareerOS is an ally on the quest:",
   ], allies: true },
   { kicker: "Epilogue", title: "Your Arc Starts Now", body: [
-    "The gates are open, the bridges are lit, and the Castle of Destiny is waiting.",
+    "The gates are open, the bridges are lit, and the Castle of Mastery is waiting.",
     "Forge your hero and take the first step. Future you is already rooting for you.",
   ], final: true },
 ];

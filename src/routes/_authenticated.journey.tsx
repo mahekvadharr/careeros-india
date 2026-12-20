@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getJourney, generateRealms, generateActTwo, clearCheckpoint } from "@/lib/persona.functions";
@@ -11,6 +11,9 @@ import { toast } from "sonner";
 import { celebrate } from "@/components/world/Effects";
 import { playSfx } from "@/lib/sfx";
 import { useWorldUi } from "@/components/world/WorldUi";
+import SkillTree from "@/components/journey/SkillTree";
+import { shareHeroCard } from "@/lib/herocard";
+import { Share2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/journey")({
   head: () => ({ meta: [{ title: "Your Journey — CareerOS" }] }),
@@ -24,6 +27,7 @@ function JourneyPage() {
   const clearFn = useServerFn(clearCheckpoint);
   const qc = useQueryClient();
   const { selectedNo, setSelectedNo } = useWorldUi();
+  const [view, setView] = useState<"map" | "tree">("map");
   const { data, isLoading } = useQuery({ queryKey: ["journey"], queryFn: () => getFn(), staleTime: 15_000, refetchOnWindowFocus: false });
 
   const persona = data?.persona;
@@ -77,7 +81,12 @@ function JourneyPage() {
   return (
     <div className="p-4 sm:p-5">
       <p className="text-[11px] uppercase tracking-[0.25em] text-gold mb-1">Lv {lv.level} · {lv.title}</p>
-      <h1 className="font-display text-2xl gradient-text mb-3">{persona.hero_name || "Hero"}'s Journey</h1>
+      <h1 className="font-display text-2xl gradient-text mb-1">{(data?.profile?.dream_companies?.[0] as string | undefined) ? `Your journey to ${data?.profile?.dream_companies?.[0]}` : `${persona.hero_name || "Hero"}'s Journey`}</h1>
+      <div className="flex gap-2 mb-3">
+        <button className={`text-xs px-3 py-1 rounded-full border ${view === "map" ? "border-primary text-primary" : "border-border text-muted-foreground"}`} onClick={() => setView("map")}>Realms</button>
+        <button className={`text-xs px-3 py-1 rounded-full border ${view === "tree" ? "border-primary text-primary" : "border-border text-muted-foreground"}`} onClick={() => setView("tree")}>Skill tree</button>
+        <button className="text-xs px-3 py-1 rounded-full border border-border text-muted-foreground ml-auto inline-flex items-center gap-1" onClick={() => shareHeroCard({ name: persona.hero_name || "Hero", title: lv.title, level: lv.level, xp: data?.profile?.xp ?? 0, pct: lv.pct, realm: REALMS.find((r) => r.no === shownNo)?.name ?? "", realmColor: REALMS.find((r) => r.no === shownNo)?.color ?? "#6fcf97", dream: (data?.profile?.dream_companies?.[0] as string) ?? "", done: doneCp, total: totalCp, streak: data?.profile?.streak_days ?? 0, archetype: persona.archetype })}><Share2 className="h-3 w-3" />Hero card</button>
+      </div>
       <div className="mb-1 flex justify-between text-[11px] text-muted-foreground"><span>{lv.xpIntoLevel}/{lv.xpForNext} XP</span><span>{doneCp}/{totalCp} checkpoints</span></div>
       <Progress value={lv.pct} className="mb-4" />
 
@@ -92,7 +101,7 @@ function JourneyPage() {
         </div>
       ) : (
         <>
-          {[1, 2].map((act) => (
+          {view === "tree" ? <SkillTree realms={realms} currentNo={currentNo} onPick={(n) => { setSelectedNo(n); setView("map"); }} /> : [1, 2].map((act) => (
             <div key={act} className="mb-3">
               <p className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5">Act {act === 1 ? "I · Get hired" : "II · Become legendary"}</p>
               <div className="grid grid-cols-5 gap-1.5">
@@ -126,7 +135,8 @@ function JourneyPage() {
           {shown && shownMeta ? (
             <div className="card p-4">
               <p className="text-[11px] uppercase tracking-wider mb-0.5" style={{ color: shownMeta.color }}>Realm {shownNo} of {REALMS.length}</p>
-              <h2 className="font-display text-xl mb-1">{shown.title}</h2>
+              <h2 className="font-display text-xl mb-0.5">{shownMeta.name}</h2>
+              <p className="text-[11px] text-muted-foreground mb-2">{shownMeta.purpose}: {shownMeta.focus}</p>
               {shown.story && <p className="text-xs text-muted-foreground italic mb-3">{shown.story}</p>}
               {shownLocked && <p className="text-xs text-gold mb-2 flex items-center gap-1"><Lock className="h-3 w-3" />Clear the previous realm to break the seal.</p>}
               <div className="space-y-2">
