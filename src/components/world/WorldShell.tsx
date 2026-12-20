@@ -29,8 +29,10 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
   const [menu, setMenu] = useState(false);
 
   useEffect(() => {
-    const weak = (navigator.hardwareConcurrency ?? 4) <= 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setWorldOn(webglOk() && !weak);
+    // 3D is on whenever WebGL works. Add ?lite=1 to the URL (or set localStorage careeros_lite=1) for lightweight mode.
+    let lite = false;
+    try { lite = new URLSearchParams(location.search).get("lite") === "1" || localStorage.getItem("careeros_lite") === "1"; } catch { /* ignore */ }
+    setWorldOn(webglOk() && !lite);
     setM(isMuted());
     return startAutoTheme();
   }, []);
