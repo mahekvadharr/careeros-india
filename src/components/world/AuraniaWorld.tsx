@@ -89,7 +89,7 @@ function Hero({ avatar, dest, heroRef, pointer, walkEnabled }: {
         onPointerOver={() => { document.body.style.cursor = "pointer"; }} onPointerOut={() => { document.body.style.cursor = "auto"; }}>
         <Avatar3D config={avatar} walkRef={walkFlag} lookRef={pointer} />
         {bubble && (
-          <Html position={[0, 2.9, 0]} center distanceFactor={9} style={{ pointerEvents: "none" }}>
+          <Html zIndexRange={[5, 0]} position={[0, 2.9, 0]} center distanceFactor={9} style={{ pointerEvents: "none" }}>
             <div style={{ background: "#fff", color: "#1d2340", padding: "6px 12px", borderRadius: 14, fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", boxShadow: "0 6px 20px rgba(0,0,0,.35)", fontFamily: "Inter, sans-serif" }}>{bubble}</div>
           </Html>
         )}
@@ -114,7 +114,7 @@ function Hero({ avatar, dest, heroRef, pointer, walkEnabled }: {
   );
 }
 
-function shotFor(focus: Focus, viewNo: number) {
+function shotFor(focus: Focus, viewNo: number, wide: boolean) {
   if (focus.kind === "landmark") {
     const lm = LANDMARKS.find((l) => l.key === focus.key)!;
     return { cam: new THREE.Vector3(lm.x * 0.55 + 2.4, 6.2, lm.z + 12.5), look: new THREE.Vector3(lm.x + 3.6, 2, lm.z) };
@@ -123,12 +123,14 @@ function shotFor(focus: Focus, viewNo: number) {
     const p = realmPos(Math.max(0, Math.min(REALMS.length, viewNo) - 1));
     return { cam: new THREE.Vector3(p.x + 1.5, 7, p.z + 13.5), look: new THREE.Vector3(p.x, 1.4, p.z + 0.5) };
   }
-  return { cam: new THREE.Vector3(0, 15.5, 22.5), look: new THREE.Vector3(0, 1.2, 1) };
+  if (wide) return { cam: new THREE.Vector3(2.5, 5.2, 18), look: new THREE.Vector3(7.2, 2.4, 2) };
+  return { cam: new THREE.Vector3(0, 9, 17), look: new THREE.Vector3(0, 2.2, 2) };
 }
 
 function Rig({ focus, viewNo, heroRef }: { focus: Focus; viewNo: number; heroRef: React.MutableRefObject<HeroState> }) {
-  const { camera, controls } = useThree();
-  const key = `${focus.kind}:${focus.kind === "landmark" ? focus.key : ""}:${focus.kind === "journey" ? viewNo : ""}`;
+  const { camera, controls, size } = useThree();
+  const wide = size.width / size.height > 1.15;
+  const key = `${wide}:${focus.kind}:${focus.kind === "landmark" ? focus.key : ""}:${focus.kind === "journey" ? viewNo : ""}`;
   const trans = useRef(2.6);
   const wasWalking = useRef(false);
   const first = useRef(true);
@@ -141,7 +143,7 @@ function Rig({ focus, viewNo, heroRef }: { focus: Focus; viewNo: number; heroRef
     const following = focus.kind === "journey" && h.walking;
     if (wasWalking.current && !h.walking) trans.current = 1.8;
     wasWalking.current = h.walking && focus.kind === "journey";
-    let want = shotFor(focus, viewNo);
+    let want = shotFor(focus, viewNo, wide);
     if (following) want = { cam: new THREE.Vector3(h.pos.x + 1.5, h.pos.y + 6.5, h.pos.z + 11), look: new THREE.Vector3(h.pos.x, 1.6, h.pos.z - 1) };
     if (first.current) { camera.position.copy(want.cam); c.target.copy(want.look); first.current = false; c.update(); return; }
     if (following || trans.current > 0) {

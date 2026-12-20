@@ -210,7 +210,7 @@ function LandmarkView({ lm, active, onNavigate }: { lm: Landmark; active: boolea
       >
         <Model c={lm.color} />
       </group>
-      <Html position={[0, lm.key === "oracle" ? 7.6 : lm.key === "citadel" ? 6.2 : lm.key === "gate" ? 6 : 4.8, 0]} center distanceFactor={16} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
+      <Html zIndexRange={[5, 0]} position={[0, lm.key === "oracle" ? 7.6 : lm.key === "citadel" ? 6.2 : lm.key === "gate" ? 6 : 4.8, 0]} center distanceFactor={16} zIndexRange={[5, 0]} style={{ pointerEvents: "none" }}>
         <div style={{ textAlign: "center", whiteSpace: "nowrap", fontFamily: "Inter, sans-serif", transform: hover || active ? "scale(1.15)" : "scale(1)", transition: "transform .2s" }}>
           <div style={{ display: "inline-block", padding: "4px 12px", borderRadius: 999, background: hover || active ? lm.color : "rgba(10,12,30,0.62)", color: hover || active ? "#10122a" : "#fff", fontWeight: 700, fontSize: 13, backdropFilter: "blur(6px)", border: `1px solid ${lm.color}88` }}>
             {lm.name}

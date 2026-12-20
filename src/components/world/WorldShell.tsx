@@ -72,28 +72,26 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
         )}
       </div>
 
-      {/* Top HUD */}
-      <header className="fixed top-0 inset-x-0 z-30 p-2 sm:p-3 flex items-start gap-2 pointer-events-none">
-        <Link to="/hub" className="pointer-events-auto glass-hud flex items-center gap-2.5 rounded-2xl pl-1.5 pr-3 py-1.5 min-w-0">
-          <span className="h-9 w-9 rounded-xl grid place-items-center font-display text-sm font-bold bg-gradient-to-br from-primary/40 to-primary/10 border border-primary/30">{name.charAt(0).toUpperCase()}</span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold leading-tight truncate max-w-[110px] sm:max-w-[180px]">{name}</span>
-            <span className="block text-[10px] text-muted-foreground leading-tight">Lv {lv.level} · {lv.title}</span>
-            <span className="block h-1 w-20 sm:w-28 mt-1 rounded-full bg-muted overflow-hidden"><span className="block h-full bg-primary transition-all duration-700" style={{ width: `${lv.pct}%` }} /></span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1 text-xs text-gold ml-1"><Flame className="h-3.5 w-3.5" />{data?.profile?.streak_days ?? 0}</span>
+      {/* Top bar */}
+      <header className="fixed top-0 inset-x-0 z-30 px-4 sm:px-7 py-4 flex items-center gap-3 pointer-events-none">
+        <Link to="/hub" className="pointer-events-auto flex items-center gap-2.5">
+          <span className="h-9 w-9 rounded-full grid place-items-center bg-white text-[#0b1020] font-display text-sm font-bold">C</span>
+          <span className="hidden sm:block text-sm font-medium tracking-wide">CareerOS</span>
         </Link>
-        <div className="flex-1 flex justify-center min-w-0">
-          <span className="hidden md:inline-flex glass-hud rounded-full px-4 py-2 text-xs items-center gap-2"><Compass className="h-3.5 w-3.5 text-gold" />{where}</span>
-        </div>
-        <div className="pointer-events-auto flex items-center gap-1.5 relative">
+        {!isHub && (
+          <span className="pointer-events-auto glass-hud rounded-full pl-1.5 pr-3 py-1 flex items-center gap-2 text-xs">
+            <span className="h-6 w-6 rounded-full bg-primary/30 grid place-items-center text-[11px] font-bold">{name.charAt(0).toUpperCase()}</span>Lv {lv.level} · {where}
+          </span>
+        )}
+        <div className="flex-1" />
+        <div className="pointer-events-auto flex items-center gap-2 relative">
           <ThemeSwitcher />
-          <button aria-label="Toggle sound" className="glass-hud h-9 w-9 rounded-full grid place-items-center" onClick={() => { const n = !muted; setMuted(n); setM(n); if (!n) playSfx("click"); }}>
+          <button aria-label="Toggle sound" className="glass-hud h-10 w-10 rounded-full grid place-items-center" onClick={() => { const n = !muted; setMuted(n); setM(n); if (!n) playSfx("click"); }}>
             {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
           </button>
-          <button aria-label="Menu" onClick={() => setMenu((v) => !v)} className="glass-hud h-9 w-9 rounded-full grid place-items-center"><Settings className="h-4 w-4" /></button>
+          <button aria-label="Menu" onClick={() => setMenu((v) => !v)} className="glass-hud h-10 rounded-full px-4 flex items-center gap-2 text-sm">Menu <Settings className="h-4 w-4" /></button>
           {menu && (
-            <div className="absolute right-0 top-11 w-48 glass-hud rounded-2xl p-1.5 text-sm">
+            <div className="absolute right-0 top-12 w-52 glass-hud rounded-2xl p-1.5 text-sm">
               <Link to="/profile" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><BookOpen className="h-4 w-4" />Profile</Link>
               <Link to="/achievements" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><Sparkles className="h-4 w-4" />Achievements</Link>
               <Link to="/welcome" className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-accent"><Scroll className="h-4 w-4" />Replay story</Link>
@@ -161,50 +159,83 @@ function DockBtn({ label, Icon, active, onClick }: { label: string; Icon: typeof
 }
 
 function HubCards({ name, realms, currentNo, generated, hasPersona, go, worldOn, streak, xp, dream }: {
-  streak: number; xp: number; dream: string;
   name: string; realms: { level_no: number; title: string; checkpoints: { id: string; title: string; done: boolean }[] }[];
   currentNo: number; generated: number; hasPersona: boolean; go: (to: string) => void; worldOn: boolean;
+  streak: number; xp: number; dream: string;
 }) {
   const cur = realms.find((r) => r.level_no === currentNo);
   const next = cur?.checkpoints.find((c) => !c.done);
-  const meta = REALMS.find((r) => r.no === currentNo);
+  const meta = REALMS.find((r) => r.no === currentNo) ?? REALMS[0];
   const lvl = levelFromXp(xp);
-  const says = oracleSays({ realms: realms as never, xp, level: lvl.level, streak, hasPersona }, next?.title, meta?.purpose);
+  const says = oracleSays({ realms: realms as never, xp, level: lvl.level, streak, hasPersona }, next?.title, meta.purpose);
   const doneCp = realms.reduce((a, r) => a + r.checkpoints.filter((c) => c.done).length, 0);
   const totalCp = realms.reduce((a, r) => a + r.checkpoints.length, 0);
-  const hour = new Date().getHours();
-  const hi = hour < 5 ? "Up late" : hour < 12 ? "Morning" : hour < 17 ? "Afternoon" : "Evening";
+  const cta = !hasPersona ? ["Create my hero", "/persona"] : generated === 0 ? ["Forge my realms", "/journey"] : ["Continue quest", "/journey"];
   return (
-    <aside className={`fixed z-20 right-3 sm:right-5 top-16 sm:top-20 w-[min(360px,calc(100vw-1.5rem))] space-y-3 ${worldOn ? "" : "left-3 sm:left-1/2 sm:-translate-x-1/2"}`}>
-      <div className="glass-hud rounded-3xl p-4">
-        <p className="text-[11px] uppercase tracking-[0.25em] text-gold mb-1">{hi}, {name}</p>
-        <h1 className="font-display text-xl leading-snug">{!hasPersona ? "Your hero isn't made yet." : generated === 0 ? "The realms are waiting to be forged." : "Today's quest"}</h1>
-        {!hasPersona && <button onClick={() => go("/persona")} className="btn-gold mt-3 w-full rounded-xl py-2.5 text-sm font-semibold bg-primary text-primary-foreground">Create my hero</button>}
-        {hasPersona && generated === 0 && <button onClick={() => go("/journey")} className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold bg-primary text-primary-foreground">Forge my realms</button>}
-        {next && (
-          <>
-            <p className="text-[11px] mt-1 mb-2" style={{ color: meta?.color }}>{meta?.name}</p>
-            <p className="text-sm font-medium">{next.title}</p>
-            <button onClick={() => go("/journey")} className="mt-3 w-full rounded-xl py-2.5 text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90">Walk there →</button>
-          </>
-        )}
+    <>
+      {/* scrim so text stays readable over any mood */}
+      <div className="fixed inset-y-0 right-0 w-full lg:w-[58%] z-10 pointer-events-none bg-gradient-to-l from-black/85 via-black/60 lg:via-black/50 to-transparent" />
+      <div className="fixed z-20 inset-x-0 top-16 bottom-24 overflow-y-auto scroll-slim lg:left-auto lg:right-0 lg:w-[46%] px-5 sm:px-8 lg:pr-14 text-white">
+        <p className="inline-flex items-center gap-2 text-[13px] text-white/85 mb-4"><span className="h-2 w-2 rounded-full" style={{ background: meta.color }} />{meta.purpose} · Act {meta.act}</p>
+        <h1 className="font-editorial text-[44px] sm:text-6xl leading-[0.98]">
+          Level {lvl.level},<br />{lvl.title}.<br /><em style={{ color: meta.color }}>{meta.name}.</em>
+        </h1>
+        <p className="mt-4 max-w-md text-[15px] text-white/75 leading-relaxed">{says}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button onClick={() => go(cta[1])} className="pill-light px-6 py-3 text-sm hover:scale-105 transition-transform">{cta[0]} →</button>
+          <button onClick={() => go("/mentor")} className="rounded-full px-6 py-3 text-sm border border-white/30 hover:bg-white/10">Ask the Oracle</button>
+        </div>
+
+        {/* Levels, shown next to the persona on the left */}
+        <div className="mt-8 flex items-center justify-between text-[11px] uppercase tracking-[0.25em] text-white/60">
+          <span>Your path</span><span>{doneCp}/{totalCp || "?"} checkpoints</span>
+        </div>
+        <ol className="mt-3 space-y-2">
+          {REALMS.map((r) => {
+            const rl = realms.find((x) => x.level_no === r.no);
+            const d = rl ? rl.checkpoints.filter((c) => c.done).length : 0;
+            const t = rl ? rl.checkpoints.length : 0;
+            const cleared = !!rl && t > 0 && d === t;
+            const isCur = r.no === currentNo && !!rl;
+            const locked = !rl || r.no > currentNo;
+            return (
+              <li key={r.no}>
+                <button onClick={() => go("/journey")} onMouseEnter={() => playSfx("hover")}
+                  className={`w-full text-left flex items-center gap-3 rounded-2xl px-3 py-2.5 border transition-all hover:translate-x-1 ${isCur ? "bg-white/15 border-white/40" : "bg-white/5 border-white/10"} ${locked ? "opacity-55" : ""}`}>
+                  <span className="h-9 w-9 shrink-0 rounded-full grid place-items-center text-sm font-semibold" style={{ background: cleared || isCur ? r.color : "rgba(255,255,255,.12)", color: cleared || isCur ? "#0b1020" : "#fff" }}>
+                    {cleared ? "✓" : locked ? "🔒" : r.no}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium truncate">{r.name}</span>
+                    <span className="block text-[11px] text-white/60 truncate">{r.purpose}</span>
+                  </span>
+                  <span className="w-14 shrink-0">
+                    <span className="block h-1.5 rounded-full bg-white/15 overflow-hidden"><span className="block h-full" style={{ width: `${t ? (d / t) * 100 : 0}%`, background: r.color }} /></span>
+                    <span className="block text-[10px] text-white/50 text-right mt-0.5">{t ? `${d}/${t}` : "—"}</span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        {!worldOn && <p className="mt-4 text-xs text-white/60">Lightweight mode is on. Use the map button below to jump anywhere.</p>}
       </div>
-      <div className="glass-hud rounded-3xl p-4 flex gap-3 items-start">
-        <span className="h-10 w-10 shrink-0 rounded-full grid place-items-center text-lg bg-gradient-to-br from-sky-400/40 to-violet-500/40 border border-white/20">🔮</span>
-        <div className="min-w-0">
-          <p className="text-[11px] uppercase tracking-widest text-gold">The Oracle</p>
-          <p className="text-sm">{says}</p>
-          <div className="flex gap-3 mt-2 text-xs">
-            <button className="text-gold hover:underline" onClick={() => go("/mentor")}>Ask me anything →</button>
-            <button className="text-muted-foreground hover:underline" onClick={() => go("/achievements")}>Achievements</button>
-            <button className="text-muted-foreground hover:underline" onClick={() => shareHeroCard({ name, title: lvl.title, level: lvl.level, xp, pct: lvl.pct, realm: meta?.name ?? "Aurania", realmColor: meta?.color ?? "#6fcf97", dream, done: doneCp, total: totalCp, streak, archetype: "" })}>Share card</button>
+
+      {/* Persona card, bottom-left, facing the levels */}
+      {hasPersona && (
+        <div className="hidden lg:block fixed z-20 left-8 top-20 w-[300px] rounded-3xl bg-black/40 backdrop-blur-xl border border-white/15 p-4 text-white">
+          <p className="text-[11px] uppercase tracking-[0.25em] text-white/60">Your persona</p>
+          <p className="font-editorial text-3xl leading-tight mt-1">{name}</p>
+          <p className="text-xs text-white/70">{lvl.title}{dream ? ` · heading to ${dream}` : ""}</p>
+          <div className="mt-3 h-1.5 rounded-full bg-white/15 overflow-hidden"><div className="h-full bg-white" style={{ width: `${lvl.pct}%` }} /></div>
+          <div className="mt-1 flex justify-between text-[11px] text-white/60"><span>{lvl.xpIntoLevel}/{lvl.xpForNext} XP</span><span>🔥 {streak}-day streak</span></div>
+          <div className="mt-3 flex gap-2 text-xs">
+            <button onClick={() => go("/persona")} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Edit look</button>
+            <button onClick={() => go("/achievements")} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Achievements</button>
+            <button onClick={() => shareHeroCard({ name, title: lvl.title, level: lvl.level, xp, pct: lvl.pct, realm: meta.name, realmColor: meta.color, dream, done: doneCp, total: totalCp, streak, archetype: "" })} className="rounded-full border border-white/25 px-3 py-1.5 hover:bg-white/10">Share</button>
           </div>
         </div>
-      </div>
-      <div className="glass-hud rounded-3xl p-4 text-xs text-muted-foreground space-y-1.5">
-        <p><b className="text-foreground">Explore:</b> {worldOn ? "tap the ground to walk, tap buildings to open them, tap your hero (try it)." : "use the map button below to jump anywhere."}</p>
-        <p>Drag to look around · scroll to zoom · the gate leads to your realms.</p>
-      </div>
-    </aside>
+      )}
+    </>
   );
 }

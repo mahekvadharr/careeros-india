@@ -157,7 +157,7 @@ export function Island({
             <meshBasicMaterial color="#ffffff" transparent opacity={0.5} />
           </mesh>
         )}
-        {showLabel && <Html position={[0, 4.6, 0]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
+        {showLabel && <Html zIndexRange={[5, 0]} position={[0, 4.6, 0]} center distanceFactor={14} zIndexRange={[10, 0]} style={{ pointerEvents: "none" }}>
           <div style={{ textAlign: "center", whiteSpace: "nowrap", fontFamily: "Inter, sans-serif" }}>
             <div style={{ fontSize: 15, fontWeight: 700, color: locked ? T.labelSub : T.label, textShadow: T.bg === "#bfe2ff" ? "0 1px 6px #fff" : "0 2px 8px #000" }}>{name}</div>
             <div style={{ fontSize: 11, color: locked ? T.labelSub : color, marginTop: 2 }}>

@@ -336,3 +336,7 @@
   box-shadow: 0 10px 40px -12px rgba(0,0,0,.45);
   color: var(--foreground);
 }
+
+.font-editorial { font-family: "Instrument Serif", "Cormorant Garamond", Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+.pill-light { background:#fff; color:#0b1020; border-radius:999px; font-weight:600; }
+.scroll-slim::-webkit-scrollbar{width:4px}.scroll-slim::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}
