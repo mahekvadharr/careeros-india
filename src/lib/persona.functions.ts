@@ -58,103 +58,138 @@ export const savePersona = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-const LEVELS_TOOL = {
-  type: "function",
-  function: {
-    name: "emit_realms",
-    description: "Emit exactly 5 realms (levels) of a gamified career journey, each with 3-4 checkpoints.",
-    parameters: {
-      type: "object",
-      properties: {
-        realms: {
-          type: "array",
-          minItems: 5,
-          maxItems: 5,
-          items: {
-            type: "object",
-            properties: {
-              story: { type: "string", description: "One vivid sentence of quest narrative for this realm." },
-              checkpoints: {
-                type: "array",
-                minItems: 3,
-                maxItems: 4,
-                items: {
-                  type: "object",
-                  properties: {
-                    title: { type: "string", description: "Small, specific, doable task (max 12 words)." },
-                    detail: { type: "string" },
-                    category: { type: "string", enum: ["learn", "build", "apply", "network", "review"] },
-                    hours: { type: "number" },
+function realmsTool(n: number) {
+  return {
+    type: "function",
+    function: {
+      name: "emit_realms",
+      description: `Emit exactly ${n} realms (levels) of a gamified career journey, each with 3-4 checkpoints.`,
+      parameters: {
+        type: "object",
+        properties: {
+          realms: {
+            type: "array",
+            minItems: n,
+            maxItems: n,
+            items: {
+              type: "object",
+              properties: {
+                story: { type: "string", description: "One vivid, lightly playful sentence of quest narrative for this realm." },
+                checkpoints: {
+                  type: "array",
+                  minItems: 3,
+                  maxItems: 4,
+                  items: {
+                    type: "object",
+                    properties: {
+                      title: { type: "string", description: "Small, specific, doable task (max 12 words)." },
+                      detail: { type: "string" },
+                      category: { type: "string", enum: ["learn", "build", "apply", "network", "review"] },
+                      hours: { type: "number" },
+                    },
+                    required: ["title", "detail", "category", "hours"],
+                    additionalProperties: false,
                   },
-                  required: ["title", "detail", "category", "hours"],
-                  additionalProperties: false,
                 },
               },
+              required: ["story", "checkpoints"],
+              additionalProperties: false,
             },
-            required: ["story", "checkpoints"],
-            additionalProperties: false,
           },
         },
+        required: ["realms"],
+        additionalProperties: false,
       },
-      required: ["realms"],
-      additionalProperties: false,
     },
-  },
-};
+  };
+}
+
+const TONE = "Tone: friendly and slightly casual, written for Indian Gen Z college students. Keep checkpoint titles clear and professional; realm story lines may be playful and light (no cringe, no heavy slang). Never invent URLs.";
+
+async function loadHero(sb: any, userId: string) {
+  const [{ data: persona }, { data: profile }] = await Promise.all([
+    sb.from("personas").select("*").eq("user_id", userId).maybeSingle(),
+    sb.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
+  ]);
+  if (!persona) throw new Error("Create your persona first.");
+  const brief = `Hero: ${persona.hero_name ?? "Student"}. Archetype: ${persona.archetype}. Stage: ${persona.stage}. Semester: ${persona.semester}. Knowledge level (1-5): ${persona.knowledge_level}. Confidence (1-10): ${persona.confidence_level}.
+Target career: ${profile?.target_career ?? "?"}. Dream companies: ${(profile?.dream_companies ?? []).join(", ")}.
+Current skills: ${(profile?.current_skills ?? []).join(", ") || "none listed"}.
+Where they stand now: ${persona.standing ?? "?"}. Ambition: ${persona.ambition ?? "?"}. Big scary dream: ${persona.big_dream ?? "?"}. Goal: ${persona.goal_statement ?? "?"}. Aims: ${(persona.aims ?? []).join("; ")}. Weekly hours: ${profile?.weekly_hours ?? 8}.`;
+  return brief;
+}
+
+async function forge(sb: any, userId: string, startNo: number, sys: string, brief: string) {
+  const metas = REALMS.filter((r) => r.no >= startNo && r.no < startNo + 5);
+  const { toolArguments } = await callGemini({
+    messages: [{ role: "system", content: sys }, { role: "user", content: brief }],
+    tools: [realmsTool(5)],
+    tool_choice: { type: "function", function: { name: "emit_realms" } },
+  });
+  const raw = ((toolArguments as { realms?: any[] })?.realms ?? []).slice(0, 5);
+  if (raw.length < 5) throw new Error("The oracle gave an incomplete map. Please try again.");
+
+  const { lookupSkillFromText } = await import("./resource-db.server");
+  return raw.map((r, i) => {
+    const no = metas[i].no;
+    const cps = (r.checkpoints ?? []) as any[];
+    const checkpoints: Checkpoint[] = cps.map((c, j) => {
+      const db = lookupSkillFromText(`${c.title ?? ""} ${c.detail ?? ""}`);
+      return {
+        id: `${no}-${j + 1}`,
+        title: String(c.title ?? "Checkpoint"),
+        detail: String(c.detail ?? ""),
+        category: String(c.category ?? "learn"),
+        hours: Number(c.hours ?? 2),
+        boss: j === cps.length - 1,
+        done: false,
+        resources: db
+          ? { learn: db.course ?? db.docs ?? "", practice: db.practice ?? "", roadmap: db.roadmap ?? "", youtube: db.videos?.[0]?.url ?? "" }
+          : undefined,
+      };
+    });
+    return { user_id: userId, level_no: no, title: metas[i].name, story: String(r.story ?? ""), checkpoints };
+  });
+}
 
 export const generateRealms = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = context.supabase as any;
     const userId = context.userId;
-    const [{ data: persona }, { data: profile }] = await Promise.all([
-      sb.from("personas").select("*").eq("user_id", userId).maybeSingle(),
-      sb.from("profiles").select("*").eq("user_id", userId).maybeSingle(),
-    ]);
-    if (!persona) throw new Error("Create your persona first.");
-
-    const sys = `You design a gamified 5-realm career journey for an Indian engineering student. Realms in order:
-${REALMS.map((r) => `${r.no}. ${r.name} — ${r.focus}`).join("\n")}
-Each realm has 3-4 concrete checkpoints (tasks that take 1-6 hours each, specific and verifiable, e.g. "Solve 10 array problems on LeetCode"). Difficulty must climb. The LAST checkpoint of each realm is a boss challenge that proves the realm. Tailor everything to the student's target career, semester, knowledge level, current standing and dream. Never invent URLs. Tone: friendly and slightly casual, written for Indian Gen Z college students. Keep checkpoint titles clear and professional; the realm story lines may be playful and light (no cringe, no heavy slang).`;
-    const user = `Hero: ${persona.hero_name ?? "Student"}. Archetype: ${persona.archetype}. Stage: ${persona.stage}. Semester: ${persona.semester}. Knowledge level (1-5): ${persona.knowledge_level}. Confidence (1-10): ${persona.confidence_level}.
-Target career: ${profile?.target_career ?? "?"}. Dream companies: ${(profile?.dream_companies ?? []).join(", ")}.
-Current skills: ${(profile?.current_skills ?? []).join(", ") || "none listed"}.
-Where they stand now: ${persona.standing ?? "?"}. Ambition: ${persona.ambition ?? "?"}. Big scary dream: ${persona.big_dream ?? "?"}. Goal: ${persona.goal_statement ?? "?"}. Aims: ${(persona.aims ?? []).join("; ")}. Weekly hours: ${profile?.weekly_hours ?? 8}.`;
-
-    const { toolArguments } = await callGemini({
-      messages: [{ role: "system", content: sys }, { role: "user", content: user }],
-      tools: [LEVELS_TOOL],
-      tool_choice: { type: "function", function: { name: "emit_realms" } },
-    });
-    const raw = ((toolArguments as { realms?: any[] })?.realms ?? []).slice(0, 5);
-    if (raw.length < 5) throw new Error("The oracle gave an incomplete map. Please try again.");
-
-    const { lookupSkillFromText } = await import("./resource-db.server");
-    const rows = raw.map((r, i) => {
-      const no = i + 1;
-      const cps = (r.checkpoints ?? []) as any[];
-      const checkpoints: Checkpoint[] = cps.map((c, j) => {
-        const db = lookupSkillFromText(`${c.title ?? ""} ${c.detail ?? ""}`);
-        return {
-          id: `${no}-${j + 1}`,
-          title: String(c.title ?? "Checkpoint"),
-          detail: String(c.detail ?? ""),
-          category: String(c.category ?? "learn"),
-          hours: Number(c.hours ?? 2),
-          boss: j === cps.length - 1,
-          done: false,
-          resources: db
-            ? { learn: db.course ?? db.docs ?? "", practice: db.practice ?? "", roadmap: db.roadmap ?? "", youtube: db.videos?.[0]?.url ?? "" }
-            : undefined,
-        };
-      });
-      return { user_id: userId, level_no: no, title: REALMS[i].name, story: String(r.story ?? ""), checkpoints };
-    });
-
+    const brief = await loadHero(sb, userId);
+    const m = REALMS.slice(0, 5);
+    const sys = `You design a gamified 5-realm career journey (Act I: student to dream job) for an Indian engineering student. Realms in order:
+${m.map((r) => `${r.no}. ${r.name} — ${r.focus}`).join("\n")}
+Each realm has 3-4 concrete checkpoints (tasks of 1-6 hours each, specific and verifiable, e.g. "Solve 10 array problems on LeetCode"). Difficulty must climb. The LAST checkpoint of each realm is a boss challenge that proves the realm. Tailor everything to the student's target career, semester, knowledge level, current standing and dream. ${TONE}`;
+    const rows = await forge(sb, userId, 1, sys, brief);
     await sb.from("journey_levels").delete().eq("user_id", userId);
     const { error } = await sb.from("journey_levels").insert(rows);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+// Act II: life after the Castle of Destiny (offer, first job, craft, network, legacy).
+export const generateActTwo = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = context.supabase as any;
+    const userId = context.userId;
+    const { data: lv } = await sb.from("journey_levels").select("level_no, checkpoints").eq("user_id", userId).order("level_no");
+    const list = (lv ?? []) as Array<{ level_no: number; checkpoints: Checkpoint[] }>;
+    const act1 = list.filter((l) => l.level_no <= 5);
+    if (act1.length < 5 || !act1.every((l) => l.checkpoints.every((c) => c.done))) throw new Error("Clear Act I first. The Castle of Destiny must fall before Act II opens.");
+    if (list.some((l) => l.level_no >= 6)) return { ok: true, already: true };
+
+    const brief = await loadHero(sb, userId);
+    const m = REALMS.slice(5, 10);
+    const sys = `You design Act II of a gamified career journey for an Indian engineer who has just cleared Act I (landed or nearly landed their dream role). Realms in order:
+${m.map((r) => `${r.no}. ${r.name} — ${r.focus}`).join("\n")}
+Each realm has 3-4 concrete checkpoints (1-6 hours each, specific and verifiable). Difficulty climbs. The LAST checkpoint of each realm is a boss challenge. Make it practical: offer comparison and negotiation, first-90-days habits, deepening craft in their target career, mentoring/networking/building in public, and long-term leadership or specialisation. ${TONE}`;
+    const rows = await forge(sb, userId, 6, sys, brief);
+    const { error } = await sb.from("journey_levels").insert(rows);
+    if (error) throw new Error(error.message);
+    return { ok: true, already: false };
   });
 
 export const clearCheckpoint = createServerFn({ method: "POST" })

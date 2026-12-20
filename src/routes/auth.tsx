@@ -24,7 +24,7 @@ function AuthPage() {
   useEffect(() => {
     let mounted = true;
     supabase.auth.getUser().then(({ data }) => {
-      if (mounted && data.user) nav({ to: "/dashboard" });
+      if (mounted && data.user) nav({ to: "/hub" });
     });
     return () => { mounted = false; };
   }, [nav]);
@@ -51,14 +51,14 @@ function AuthPage() {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
           email, password,
-          options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/dashboard` },
+          options: { data: { full_name: name }, emailRedirectTo: `${window.location.origin}/hub` },
         });
         if (error) throw error;
         toast.success("Account created. Check your inbox to confirm your email.");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        nav({ to: "/dashboard" });
+        nav({ to: "/hub" });
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Auth failed");

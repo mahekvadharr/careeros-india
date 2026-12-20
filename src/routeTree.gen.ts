@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated.dashboard'
 import { Route as AuthenticatedFeedbackRouteImport } from './routes/_authenticated.feedback'
+import { Route as AuthenticatedHubRouteImport } from './routes/_authenticated.hub'
 import { Route as AuthenticatedJourneyRouteImport } from './routes/_authenticated.journey'
 import { Route as AuthenticatedMentorRouteImport } from './routes/_authenticated.mentor'
 import { Route as AuthenticatedPersonaRouteImport } from './routes/_authenticated.persona'
@@ -56,6 +57,11 @@ const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
 const AuthenticatedFeedbackRoute = AuthenticatedFeedbackRouteImport.update({
   id: '/feedback',
   path: '/feedback',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedHubRoute = AuthenticatedHubRouteImport.update({
+  id: '/hub',
+  path: '/hub',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedJourneyRoute = AuthenticatedJourneyRouteImport.update({
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/feedback': typeof AuthenticatedFeedbackRoute
+  '/hub': typeof AuthenticatedHubRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/mentor': typeof AuthenticatedMentorRoute
   '/persona': typeof AuthenticatedPersonaRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/feedback': typeof AuthenticatedFeedbackRoute
+  '/hub': typeof AuthenticatedHubRoute
   '/journey': typeof AuthenticatedJourneyRoute
   '/mentor': typeof AuthenticatedMentorRoute
   '/persona': typeof AuthenticatedPersonaRoute
@@ -172,6 +180,7 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/feedback': typeof AuthenticatedFeedbackRoute
+  '/_authenticated/hub': typeof AuthenticatedHubRoute
   '/_authenticated/journey': typeof AuthenticatedJourneyRoute
   '/_authenticated/mentor': typeof AuthenticatedMentorRoute
   '/_authenticated/persona': typeof AuthenticatedPersonaRoute
@@ -194,6 +203,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/dashboard'
     | '/feedback'
+    | '/hub'
     | '/journey'
     | '/mentor'
     | '/persona'
@@ -214,6 +224,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/dashboard'
     | '/feedback'
+    | '/hub'
     | '/journey'
     | '/mentor'
     | '/persona'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/_authenticated/dashboard'
     | '/_authenticated/feedback'
+    | '/_authenticated/hub'
     | '/_authenticated/journey'
     | '/_authenticated/mentor'
     | '/_authenticated/persona'
@@ -299,6 +311,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/feedback'
       preLoaderRoute: typeof AuthenticatedFeedbackRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/hub': {
+      id: '/_authenticated/hub'
+      path: '/hub'
+      fullPath: '/hub'
+      preLoaderRoute: typeof AuthenticatedHubRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/journey': {
@@ -398,6 +417,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedFeedbackRoute: typeof AuthenticatedFeedbackRoute
+  AuthenticatedHubRoute: typeof AuthenticatedHubRoute
   AuthenticatedJourneyRoute: typeof AuthenticatedJourneyRoute
   AuthenticatedMentorRoute: typeof AuthenticatedMentorRoute
   AuthenticatedPersonaRoute: typeof AuthenticatedPersonaRoute
@@ -415,6 +435,7 @@ interface AuthenticatedRouteChildren {
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedFeedbackRoute: AuthenticatedFeedbackRoute,
+  AuthenticatedHubRoute: AuthenticatedHubRoute,
   AuthenticatedJourneyRoute: AuthenticatedJourneyRoute,
   AuthenticatedMentorRoute: AuthenticatedMentorRoute,
   AuthenticatedPersonaRoute: AuthenticatedPersonaRoute,

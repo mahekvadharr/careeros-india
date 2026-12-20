@@ -28,12 +28,12 @@ function Clouds({ spread = 60 }: { spread?: number }) {
 }
 
 // Shared sky, fog and lighting that follow the user's chosen theme.
-export default function SceneSky({ stars = 1500 }: { stars?: number }) {
+export default function SceneSky({ stars = 1500, fogNear, fogFar }: { stars?: number; fogNear?: number; fogFar?: number }) {
   const t = SCENE[useTheme()];
   return (
     <>
       <color attach="background" args={[t.bg]} />
-      <fog attach="fog" args={[t.fog, t.fogNear, t.fogFar]} />
+      <fog attach="fog" args={[t.fog, fogNear ?? t.fogNear, fogFar ?? t.fogFar]} />
       <ambientLight intensity={t.ambient} />
       <directionalLight position={[8, 14, 6]} intensity={t.dirI} color={t.dir} />
       {t.stars && <Stars radius={110} depth={50} count={stars} factor={4.5} fade speed={0.5} />}

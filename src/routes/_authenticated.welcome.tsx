@@ -111,7 +111,7 @@ function Welcome() {
 
           {"realms" in c && c.realms && (
             <ol className="mt-4 grid gap-2">
-              {REALMS.map((r) => (
+              {REALMS.slice(0, 5).map((r) => (
                 <li key={r.no} className="flex items-center gap-3 rounded-xl border border-border/60 px-3 py-2">
                   <span className="h-7 w-7 shrink-0 rounded-full grid place-items-center text-xs font-bold text-background" style={{ background: r.color }}>{r.no}</span>
                   <div>

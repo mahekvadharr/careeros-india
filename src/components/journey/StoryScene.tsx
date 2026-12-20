@@ -3,7 +3,8 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import SceneSky from "./SceneSky";
 import * as THREE from "three";
 import Avatar3D from "./Avatar3D";
-import { Island, Bridge, realmPos } from "./WorldScene";
+import { Island, Bridge } from "@/components/world/Realms";
+import { realmPos } from "@/lib/world";
 import { REALMS } from "@/lib/journey";
 import { DEFAULT_AVATAR } from "@/lib/avatar";
 
@@ -11,11 +12,11 @@ const HERO = { ...DEFAULT_AVATAR, body: "girl" as const, hat: "none" as const, f
 
 // Camera position + look-at target per chapter.
 function shots() {
-  const p = REALMS.map((_, i) => realmPos(i));
+  const p = REALMS.slice(0, 5).map((_, i) => realmPos(i));
   return [
     { cam: new THREE.Vector3(p[0].x + 2, 9, p[0].z + 30), look: new THREE.Vector3(p[0].x, 1, p[0].z) },
     { cam: new THREE.Vector3(p[0].x - 1.2, 2.6, p[0].z + 6.6), look: new THREE.Vector3(p[0].x, 1.7, p[0].z + 2.5) },
-    { cam: new THREE.Vector3(-17, 12, -26), look: new THREE.Vector3(0, 0, -24) },
+    { cam: new THREE.Vector3(p[0].x - 19, 13, (p[0].z + p[4].z) / 2 + 4), look: new THREE.Vector3(0, 0, (p[0].z + p[4].z) / 2) },
     { cam: new THREE.Vector3(p[1].x + 3, 5, p[1].z + 11), look: new THREE.Vector3(p[1].x, 1.2, p[1].z) },
     { cam: new THREE.Vector3(p[2].x - 9, 7, p[2].z + 10), look: new THREE.Vector3(p[2].x, 1.5, p[2].z) },
     { cam: new THREE.Vector3(p[4].x + 1, 5, p[4].z + 12), look: new THREE.Vector3(p[4].x, 2.2, p[4].z) },
@@ -37,7 +38,7 @@ function Rig({ chapter }: { chapter: number }) {
 }
 
 export default function StoryScene({ chapter }: { chapter: number }) {
-  const p = REALMS.map((_, i) => realmPos(i));
+  const p = REALMS.slice(0, 5).map((_, i) => realmPos(i));
   const stateFor = (i: number): "locked" | "current" | "cleared" => {
     if (chapter >= 5) return "cleared";
     const cur = chapter === 3 ? 1 : chapter === 4 ? 2 : 0;
@@ -47,11 +48,11 @@ export default function StoryScene({ chapter }: { chapter: number }) {
     <Canvas dpr={[1, 1.5]} camera={{ position: [2, 9, 0], fov: 50 }} gl={{ antialias: false, powerPreference: "low-power" }}
       onCreated={({ camera }) => { camera.position.set(p[0].x + 2, 9, p[0].z + 30); }}>
       <SceneSky stars={2000} />
-      {REALMS.map((r, i) => (
+      {REALMS.slice(0, 5).map((r, i) => (
         <Island key={r.no} idx={i} realm={undefined} color={r.color} theme={r.theme} name={r.name}
           state={stateFor(i)} selected={false} showLabel={false} onSelect={() => {}} />
       ))}
-      {REALMS.slice(0, -1).map((r, i) => (
+      {REALMS.slice(0, 4).map((r, i) => (
         <Bridge key={r.no} a={realmPos(i)} b={realmPos(i + 1)} lit={stateFor(i) === "cleared"} color={r.color} />
       ))}
       <group position={[p[0].x, 0.5, p[0].z + 2.5]} scale={1.5}><Avatar3D config={HERO} /></group>

@@ -39,7 +39,7 @@ function Onboarding() {
     supabase.auth.getUser().then(async ({ data, error }) => {
       if (error || !data.user) { nav({ to: "/auth" }); return; }
       const p = await fetchProfile();
-      if (p.profile?.onboarded) { nav({ to: "/dashboard" }); return; }
+      if (p.profile?.onboarded) { nav({ to: "/hub" }); return; }
       setReady(true);
     });
   }, [nav, fetchProfile]);

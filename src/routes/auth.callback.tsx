@@ -30,7 +30,7 @@ function AuthCallback() {
       }
 
       if (data.session) {
-        nav({ to: "/dashboard" });
+        nav({ to: "/hub" });
         return;
       }
 
@@ -41,7 +41,7 @@ function AuthCallback() {
           if (!mounted) return;
           if (event === "SIGNED_IN" && session) {
             subscription.unsubscribe();
-            nav({ to: "/dashboard" });
+            nav({ to: "/hub" });
           }
         }
       );

@@ -77,7 +77,7 @@ function Hat({ hat, color, aura }: { hat: AvatarConfig["hat"]; color: string; au
   );
 }
 
-export default function Avatar3D({ config, walking = false, walkRef, glow = true }: { config: AvatarConfig; walking?: boolean; walkRef?: { current: boolean }; glow?: boolean }) {
+export default function Avatar3D({ config, walking = false, walkRef, lookRef, glow = true }: { config: AvatarConfig; walking?: boolean; walkRef?: { current: boolean }; lookRef?: { current: { x: number; y: number } }; glow?: boolean }) {
   const girl = config.body === "girl";
   const root = useRef<THREE.Group>(null);
   const armL = useRef<THREE.Group>(null);
@@ -97,7 +97,13 @@ export default function Avatar3D({ config, walking = false, walkRef, glow = true
     if (legL.current) legL.current.rotation.x = -Math.sin(t * sp) * (w ? 0.7 : 0);
     if (legR.current) legR.current.rotation.x = Math.sin(t * sp) * (w ? 0.7 : 0);
     if (root.current) root.current.position.y = Math.abs(Math.sin(t * sp)) * (w ? 0.09 : 0.02);
-    if (head.current) head.current.rotation.z = Math.sin(t * 1.3) * 0.04;
+    if (head.current) {
+      head.current.rotation.z = Math.sin(t * 1.3) * 0.04;
+      if (lookRef) {
+        head.current.rotation.y = THREE.MathUtils.lerp(head.current.rotation.y, THREE.MathUtils.clamp(lookRef.current.x, -1, 1) * 0.6, 0.08);
+        head.current.rotation.x = THREE.MathUtils.lerp(head.current.rotation.x, THREE.MathUtils.clamp(lookRef.current.y, -1, 1) * 0.3, 0.08);
+      }
+    }
     if (aura.current) {
       aura.current.rotation.z = t * 0.8;
       (aura.current.material as THREE.MeshBasicMaterial).opacity = 0.4 + Math.sin(t * 2) * 0.12;

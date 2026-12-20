@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { BackgroundOrbs } from "./BackgroundOrbs";
 
 const CosmicScene = lazy(() => import("./CosmicScene"));
@@ -16,8 +17,10 @@ function canUse3D() {
 
 // Animated 3D backdrop for the whole site. Falls back to the CSS orbs on weak devices.
 export function CosmicBackground() {
+  const path = useRouterState({ select: (r) => r.location.pathname });
   const [mode, setMode] = useState<"pending" | "3d" | "css">("pending");
   useEffect(() => { setMode(canUse3D() ? "3d" : "css"); }, []);
+  if (!(path.startsWith("/auth") || path.startsWith("/onboarding"))) return null;
   if (mode === "css") return <BackgroundOrbs />;
   if (mode === "pending") return null;
   return (

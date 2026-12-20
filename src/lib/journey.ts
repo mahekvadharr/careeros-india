@@ -25,12 +25,18 @@ export const LEVEL_TITLES = [
 ];
 
 export const REALMS = [
-  { no: 1, name: "Village of Beginnings", theme: "village", color: "#6fcf97", focus: "Foundations and fundamentals" },
-  { no: 2, name: "Forest of Skills", theme: "forest", color: "#2fa37a", focus: "Core skills for your target role" },
-  { no: 3, name: "Mountain of Projects", theme: "mountain", color: "#7aa2ff", focus: "Build real things" },
-  { no: 4, name: "Citadel of Proof", theme: "citadel", color: "#b388ff", focus: "Resume, network, interview prep" },
-  { no: 5, name: "Castle of Destiny", theme: "castle", color: "#c6a15b", focus: "Apply, interview, land the dream" },
+  { no: 1, act: 1, name: "Village of Beginnings", theme: "village", color: "#6fcf97", focus: "Foundations and fundamentals" },
+  { no: 2, act: 1, name: "Forest of Skills", theme: "forest", color: "#2fa37a", focus: "Core skills for your target role" },
+  { no: 3, act: 1, name: "Mountain of Projects", theme: "mountain", color: "#7aa2ff", focus: "Build real things" },
+  { no: 4, act: 1, name: "Citadel of Proof", theme: "citadel", color: "#b388ff", focus: "Resume, network, interview prep" },
+  { no: 5, act: 1, name: "Castle of Destiny", theme: "castle", color: "#E3B65B", focus: "Apply, interview, land the dream" },
+  { no: 6, act: 2, name: "Gates of the Offer", theme: "citadel", color: "#ff8a5c", focus: "Negotiate, decide, prepare to join" },
+  { no: 7, act: 2, name: "Guild of First Days", theme: "village", color: "#ff6bb5", focus: "Your first 90 days on the job" },
+  { no: 8, act: 2, name: "Tower of Craft", theme: "mountain", color: "#5fd4ff", focus: "Go deep, become the person people ask" },
+  { no: 9, act: 2, name: "Bridge of Mentors", theme: "forest", color: "#a3e635", focus: "Network, mentor, build in public" },
+  { no: 10, act: 2, name: "Summit of Legends", theme: "castle", color: "#ffd86b", focus: "Lead, specialise, leave a legacy" },
 ] as const;
+export const ACT1_COUNT = 5;
 
 export function xpForLevel(n: number) {
   return 50 * (n - 1) * (n - 1);
@@ -71,15 +77,12 @@ export type Realm = {
 
 export function realmState(realms: Realm[]) {
   // A realm is cleared when all checkpoints are done; unlocked if all earlier realms are cleared.
-  let currentNo = realms.length ? realms[realms.length - 1].level_no : 1;
-  let found = false;
-  const states = realms.map((r) => {
-    const cleared = r.checkpoints.length > 0 && r.checkpoints.every((c) => c.done);
-    return { no: r.level_no, cleared };
-  });
-  for (const s of states) {
-    if (!s.cleared && !found) { currentNo = s.no; found = true; }
-  }
-  const allCleared = states.length > 0 && states.every((s) => s.cleared);
-  return { states, currentNo, allCleared };
+  const sorted = [...realms].sort((x, y) => x.level_no - y.level_no);
+  const states = sorted.map((r) => ({ no: r.level_no, cleared: r.checkpoints.length > 0 && r.checkpoints.every((c) => c.done) }));
+  const firstOpen = states.find((s) => !s.cleared);
+  const generated = sorted.length;
+  const allCleared = generated > 0 && !firstOpen;
+  // If everything generated is cleared, the next realm is sealed until the next act is forged.
+  const currentNo = firstOpen ? firstOpen.no : Math.min(generated + 1, REALMS.length);
+  return { states, currentNo, allCleared, generated, act1Done: generated >= ACT1_COUNT && states.slice(0, ACT1_COUNT).every((s) => s.cleared) };
 }

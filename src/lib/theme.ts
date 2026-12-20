@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 export type ThemeId = "night" | "day" | "dusk";
+export type ThemePref = ThemeId | "auto";
 export const THEMES: { id: ThemeId; label: string }[] = [
   { id: "night", label: "Night" },
   { id: "day", label: "Day" },
@@ -16,12 +17,39 @@ export function getTheme(): ThemeId {
   return t === "day" || t === "dusk" ? t : "night";
 }
 
-export function setTheme(t: ThemeId) {
+export function themeForHour(h: number): ThemeId {
+  if (h >= 6 && h < 17) return "day";
+  if (h >= 17 && h < 20) return "dusk";
+  return "night";
+}
+
+function apply(t: ThemeId) {
   const el = document.documentElement;
   el.dataset.theme = t;
   el.classList.toggle("dark", t !== "day");
-  try { localStorage.setItem(KEY, t); } catch { /* ignore */ }
   window.dispatchEvent(new Event(EVT));
+}
+
+export function getPref(): ThemePref {
+  try {
+    const v = localStorage.getItem(KEY);
+    if (v === "auto" || v === "day" || v === "dusk" || v === "night") return v;
+  } catch { /* ignore */ }
+  return "night";
+}
+
+export function setTheme(pref: ThemePref) {
+  try { localStorage.setItem(KEY, pref); } catch { /* ignore */ }
+  apply(pref === "auto" ? themeForHour(new Date().getHours()) : pref);
+  window.dispatchEvent(new Event("careeros-pref"));
+}
+
+// Call once in the app shell: keeps "auto" in step with the clock.
+export function startAutoTheme() {
+  const tick = () => { if (getPref() === "auto") apply(themeForHour(new Date().getHours())); };
+  tick();
+  const id = window.setInterval(tick, 5 * 60 * 1000);
+  return () => window.clearInterval(id);
 }
 
 function subscribe(cb: () => void) {
@@ -34,7 +62,7 @@ export function useTheme(): ThemeId {
 }
 
 // Runs before first paint so there is no flash of the wrong theme.
-export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t==="day"||t==="dusk"||t==="night"){var e=document.documentElement;e.dataset.theme=t;if(t==="day")e.classList.remove("dark");}}catch(e){}`;
+export const THEME_BOOT_SCRIPT = `try{var t=localStorage.getItem("${KEY}");if(t==="auto"){var h=new Date().getHours();t=h>=6&&h<17?"day":h>=17&&h<20?"dusk":"night";}if(t==="day"||t==="dusk"||t==="night"){var e=document.documentElement;e.dataset.theme=t;if(t==="day")e.classList.remove("dark");}}catch(e){}`;
 
 export type SceneTheme = {
   bg: string; fog: string; fogNear: number; fogFar: number;

@@ -5,21 +5,62 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ArrowRight, Sparkles, Compass, Calendar, Briefcase, FileText, Mic, Wrench, Target, Check, Clock, Twitter, Linkedin, Github } from "lucide-react";
 
-const HeroWorld = lazy(() => import("@/components/journey/HeroWorld"));
+const AuraniaWorld = lazy(() => import("@/components/world/AuraniaWorld"));
+import { useRef } from "react";
+import { normalizeAvatar } from "@/lib/avatar";
+import { startAutoTheme } from "@/lib/theme";
 
-function HeroShowcase() {
+const BEATS = [
+  { at: 0.0, t: "This is Aurania.", d: "Your career, as a world you can walk through." },
+  { at: 0.17, t: "An Oracle that answers.", d: "Ask the AI mentor anything, any time." },
+  { at: 0.34, t: "A star chart for your semesters.", d: "Know what to learn, and when." },
+  { at: 0.5, t: "An armory for your resume.", d: "Score it, sharpen it, ship it." },
+  { at: 0.66, t: "One gate. Ten realms.", d: "Clear checkpoints to unlock the next realm." },
+  { at: 0.84, t: "From village to summit.", d: "Act I gets you hired. Act II makes you legendary." },
+];
+
+function ScrollWorld() {
   const [ok, setOk] = useState(false);
+  const [beat, setBeat] = useState(0);
+  const box = useRef<HTMLDivElement>(null);
+  const prog = useRef(0);
   useEffect(() => {
     try {
       const c = document.createElement("canvas");
-      setOk(!!(c.getContext("webgl2") || c.getContext("webgl")) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      setOk(!!(c.getContext("webgl2") || c.getContext("webgl")) && !window.matchMedia("(prefers-reduced-motion: reduce)").matches && (navigator.hardwareConcurrency ?? 8) > 2);
     } catch { setOk(false); }
+    return startAutoTheme();
   }, []);
+  useEffect(() => {
+    if (!ok) return;
+    const on = () => {
+      const el = box.current; if (!el) return;
+      const r = el.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, -r.top / (r.height - window.innerHeight)));
+      prog.current = p;
+      let b = 0; BEATS.forEach((x, i) => { if (p >= x.at) b = i; });
+      setBeat((o) => (o === b ? o : b));
+    };
+    on(); window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, [ok]);
+  const avatar = useRef(normalizeAvatar(undefined)).current;
   if (!ok) return null;
   return (
-    <div className="mt-14 h-[340px] md:h-[460px] rounded-3xl overflow-hidden border border-border/40 shadow-gold relative">
-      <Suspense fallback={null}><HeroWorld /></Suspense>
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-background/80 to-transparent" />
+    <div ref={box} className="relative h-[480vh]">
+      <div className="sticky top-0 h-screen overflow-hidden">
+        <Suspense fallback={null}>
+          <AuraniaWorld mode="landing" focus={{ kind: "overview" }} realms={[]} currentNo={1} generated={0} viewNo={1} avatar={avatar} onNavigate={() => {}} scrollRef={prog} />
+        </Suspense>
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/55 to-transparent" />
+        <div className="absolute left-5 sm:left-12 bottom-14 max-w-md pointer-events-none">
+          <p className="text-[11px] uppercase tracking-[0.3em] text-gold mb-2">{String(beat + 1).padStart(2, "0")} / {String(BEATS.length).padStart(2, "0")}</p>
+          <h2 key={beat} className="font-display text-3xl sm:text-5xl text-white drop-shadow-lg animate-in fade-in slide-in-from-bottom-3 duration-500">{BEATS[beat].t}</h2>
+          <p key={"d" + beat} className="mt-2 text-white/80 text-base sm:text-lg animate-in fade-in duration-700">{BEATS[beat].d}</p>
+        </div>
+        <Link to="/auth" className="absolute right-5 sm:right-12 bottom-14 rounded-full bg-primary text-primary-foreground px-6 py-3 text-sm font-semibold shadow-xl hover:scale-105 transition-transform">Enter Aurania →</Link>
+        <p className="absolute top-5 inset-x-0 text-center text-[11px] text-white/70 tracking-widest pointer-events-none">SCROLL TO FLY</p>
+      </div>
     </div>
   );
 }
@@ -121,7 +162,7 @@ function Landing() {
             </a>
           </div>
           <p className="mt-6 text-xs text-muted-foreground/50">No credit card required · Cancel anytime</p>
-          <HeroShowcase />
+          
         </div>
       </section>
 
@@ -135,6 +176,8 @@ function Landing() {
           ))}
         </div>
       </section>
+      <ScrollWorld />
+
 
       {/* ── Features — glow cards ── */}
       <section id="features" className="mx-auto max-w-7xl px-6 py-28">

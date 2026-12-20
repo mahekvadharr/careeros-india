@@ -1,13 +1,11 @@
-import { createFileRoute, Outlet, useNavigate, useRouterState, Link } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { getProfile } from "@/lib/profile.functions";
-import { AppSidebar } from "@/components/AppSidebar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Loader2, User } from "lucide-react";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { Loader2 } from "lucide-react";
+import WorldShell from "@/components/world/WorldShell";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -90,41 +88,5 @@ function AuthenticatedLayout() {
 
   if (pathname === "/onboarding" || pathname === "/welcome") return <Outlet />;
 
-  const profile = data?.profile;
-  const firstName = profile?.full_name?.split(" ")[0] ?? "";
-
-  return (
-    <SidebarProvider>
-      <div className="min-h-screen flex w-full">
-        <AppSidebar />
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Header */}
-          <header className="h-14 flex items-center gap-3 border-b border-border/40 px-4 backdrop-blur-xl bg-background/70 sticky top-0 z-30">
-            <SidebarTrigger className="shrink-0" />
-            {/* Page breadcrumb */}
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-muted-foreground hidden sm:block truncate">
-                Aurania · Realm of {profile?.target_career ?? "Engineering"}
-              </p>
-            </div>
-            <ThemeSwitcher />
-            {/* User avatar/name */}
-            <Link to="/profile" className="flex items-center gap-2 rounded-lg hover:bg-accent px-2 py-1.5 transition-colors shrink-0">
-              <div className="h-7 w-7 rounded-lg bg-gradient-to-br from-primary/30 to-primary/10 border border-primary/20 grid place-items-center">
-                <span className="text-primary text-xs font-bold">
-                  {firstName ? firstName.charAt(0).toUpperCase() : <User className="h-3 w-3" />}
-                </span>
-              </div>
-              {firstName && (
-                <span className="text-sm font-medium hidden sm:block">{firstName}</span>
-              )}
-            </Link>
-          </header>
-          <main className="flex-1 min-w-0 overflow-x-hidden">
-            <Outlet />
-          </main>
-        </div>
-      </div>
-    </SidebarProvider>
-  );
+  return <WorldShell profile={data?.profile} />;
 }
