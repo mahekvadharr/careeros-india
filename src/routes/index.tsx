@@ -1,5 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -102,6 +104,17 @@ const faqs = [
 ];
 
 function Landing() {
+  const nav = useNavigate();
+  const [signedIn, setSignedIn] = useState(false);
+  // Already signed in? Go straight into the app. getSession reads the saved session locally, so it is instant.
+  useEffect(() => {
+    let on = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (on && data.session) { setSignedIn(true); nav({ to: "/hub", replace: true }); }
+    }).catch(() => {});
+    return () => { on = false; };
+  }, [nav]);
+  if (signedIn) return <div className="min-h-screen grid place-items-center bg-background text-xs text-muted-foreground">Opening Aurania…</div>;
   return (
     <div className="min-h-screen bg-background text-foreground">
 
@@ -143,8 +156,8 @@ function Landing() {
             <Sparkles className="h-3 w-3 text-gold" />
             Built for engineering college students
           </div>
-          <h1 className="text-5xl md:text-7xl font-display gradient-text leading-[1.05] fade-up">
-            Your career,<br />played like a quest.
+          <h1 className="text-6xl md:text-8xl font-editorial leading-[0.95] fade-up text-foreground">
+            Your career,<br /><em className="gold-text">played like a quest.</em>
           </h1>
           <p className="mt-8 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed fade-up">
             Create your hero, enter a living 3D world, and clear checkpoints to unlock every realm on the way to your <span className="gold-text font-medium">dream company</span>. Career GPS, AI mentor and resume score included.
@@ -166,16 +179,6 @@ function Landing() {
         </div>
       </section>
 
-      {/* ── Trust strip ── */}
-      <section className="border-y border-border/30 bg-secondary/20">
-        <div className="mx-auto max-w-6xl px-6 py-6 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[11px] uppercase tracking-[0.3em] text-muted-foreground/50 font-medium">
-          {["Calm", "Premium", "Ambitious", "Intelligent", "Reassuring"].map((word, i, arr) => (
-            <span key={word} className="flex items-center gap-8">
-              {word}{i < arr.length - 1 && <span className="text-border/60">·</span>}
-            </span>
-          ))}
-        </div>
-      </section>
       <ScrollWorld />
 
 

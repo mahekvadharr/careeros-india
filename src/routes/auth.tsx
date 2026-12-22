@@ -23,8 +23,8 @@ function AuthPage() {
   // If already logged in → go to dashboard (or onboarding if not done)
   useEffect(() => {
     let mounted = true;
-    supabase.auth.getUser().then(({ data }) => {
-      if (mounted && data.user) nav({ to: "/hub" });
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted && data.session) nav({ to: "/hub", replace: true });
     });
     return () => { mounted = false; };
   }, [nav]);

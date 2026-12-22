@@ -340,3 +340,12 @@
 .font-editorial { font-family: "Instrument Serif", "Cormorant Garamond", Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
 .pill-light { background:#fff; color:#0b1020; border-radius:999px; font-weight:600; }
 .scroll-slim::-webkit-scrollbar{width:4px}.scroll-slim::-webkit-scrollbar-thumb{background:rgba(255,255,255,.25);border-radius:9px}
+
+/* ── Richer finish ── */
+.card { box-shadow: 0 18px 40px -22px rgba(0,0,0,.55), 0 1px 0 var(--card-inset) inset; }
+.world-panel { background: linear-gradient(180deg, color-mix(in oklab, var(--card-a, #141a3a) 92%, transparent), color-mix(in oklab, var(--card-b, #0c1230) 88%, transparent)); box-shadow: 0 30px 80px -30px rgba(0,0,0,.7), 0 1px 0 rgba(255,255,255,.08) inset; }
+.world-panel h1 { font-family: "Instrument Serif", "Cormorant Garamond", Georgia, serif; font-weight: 400; letter-spacing: -0.02em; font-size: clamp(1.9rem, 3.2vw, 2.6rem); line-height: 1.05; }
+.world-panel input, .world-panel textarea, .world-panel select, .world-panel [role="combobox"] { border-radius: .85rem; background: color-mix(in oklab, var(--card-a, #141a3a) 70%, transparent); border-color: var(--card-border); }
+.world-panel input:focus, .world-panel textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in oklab, var(--primary) 25%, transparent); }
+.world-panel .card:hover { border-color: color-mix(in oklab, var(--primary) 45%, var(--card-border)); }
+.glass-hud { box-shadow: 0 16px 50px -18px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.08) inset; }

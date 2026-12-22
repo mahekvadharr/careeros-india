@@ -39,6 +39,15 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
     return startAutoTheme();
   }, []);
   useEffect(() => { setMapOpen(false); setMenu(false); }, [pathname]);
+  // The app is a fixed canvas with its own scrolling panels. Locking the page itself stops the mobile browser toolbar
+  // and dropdown scroll-locks from shifting the top bar and dock.
+  useEffect(() => {
+    const h = document.documentElement, b = document.body;
+    const prev = [h.style.overflow, b.style.overflow, h.style.overscrollBehavior, b.style.position, b.style.inset, b.style.width];
+    h.style.overflow = "hidden"; b.style.overflow = "hidden"; h.style.overscrollBehavior = "none";
+    b.style.position = "fixed"; b.style.inset = "0"; b.style.width = "100%";
+    return () => { [h.style.overflow, b.style.overflow, h.style.overscrollBehavior, b.style.position, b.style.inset, b.style.width] = prev; };
+  }, []);
   useEffect(() => { if (!pathname.startsWith("/journey")) setSelectedNo(null); }, [pathname]);
 
   const go = (to: string) => { playSfx("click"); nav({ to: to as never }); };
@@ -69,7 +78,7 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
 
   return (
     <WorldUi.Provider value={{ selectedNo, setSelectedNo, worldOn }}>
-      <div className="fixed inset-0 z-0" style={{ background: "var(--body-bg, #0b1020)" }}>
+      <div className="fixed inset-0 z-0 h-[100dvh]" style={{ background: "var(--body-bg, #0b1020)" }}>
         {worldOn && (
           <Suspense fallback={<div className="h-full grid place-items-center"><Loader2 className="animate-spin text-gold" /></div>}>
             <AuraniaWorld focus={focus} realms={realms} currentNo={currentNo} generated={generated} viewNo={viewNo} avatar={avatar}
@@ -114,7 +123,7 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
       {/* Panels */}
       {isHub && <HubCards name={name} realms={realms} currentNo={currentNo} generated={generated} hasPersona={!!persona} go={go} worldOn={worldOn} streak={data?.profile?.streak_days ?? 0} xp={xp} dream={(data?.profile?.dream_companies?.[0] as string) ?? ""} />}
       {!isHub && (
-        <section className={`fixed z-20 glass-hud overflow-y-auto overscroll-contain
+        <section className={`fixed z-20 glass-hud overflow-y-auto overscroll-contain world-panel
           inset-x-0 top-14 bottom-[4.75rem] sm:inset-x-auto sm:right-4 sm:top-16 sm:bottom-24 sm:rounded-3xl
           ${isJourney ? "sm:w-[min(440px,calc(100vw-2rem))]" : "sm:w-[min(920px,calc(100vw-2rem))]"} ${worldOn ? "" : "sm:left-4 sm:w-auto"}`}>
           {!isJourney && (
