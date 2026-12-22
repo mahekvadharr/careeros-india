@@ -192,9 +192,32 @@ Each realm has 3-4 concrete checkpoints (1-6 hours each, specific and verifiable
     return { ok: true, already: false };
   });
 
+// A proof link must be a public https URL that isn't obviously fake, hasn't been used on another checkpoint, and isn't a dead page.
+async function checkProof(raw: string, used: string[]): Promise<string> {
+  let u: URL;
+  try { u = new URL(raw); } catch { throw new Error("That doesn't look like a link. Paste the full URL, starting with https://"); }
+  if (u.protocol !== "https:") throw new Error("Proof links must start with https://");
+  const host = u.hostname.toLowerCase();
+  if (!host.includes(".") || host === "localhost" || /^(\d+\.){3}\d+$/.test(host) || /example\.(com|org)$/.test(host)) throw new Error("Use a real public link to your work.");
+  if (u.pathname === "/" && !u.search && /^(www\.)?(github|linkedin|google|youtube|leetcode)\.com$/.test(host)) throw new Error("That link goes to a homepage. Link to your actual work (repo, post, profile page).");
+  const clean = u.toString();
+  if (used.includes(clean)) throw new Error("You already used this link for another checkpoint. Each checkpoint needs its own proof.");
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch(clean, { method: "GET", redirect: "follow", signal: ctl.signal, headers: { "user-agent": "CareerOS-ProofCheck/1.0" } });
+    clearTimeout(t);
+    if (r.status === 404 || r.status === 410) throw new Error("That link returns 'not found'. Check it is public and try again.");
+  } catch (e) {
+    if (e instanceof Error && e.message.startsWith("That link returns")) throw e;
+    /* network errors / bot-blocking sites: accept the link, we only reject clearly dead pages */
+  }
+  return clean;
+}
+
 export const clearCheckpoint = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => z.object({ checkpointId: z.string().regex(/^\d+-\d+$/) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ checkpointId: z.string().regex(/^\d+-\d+$/), proof: z.string().trim().max(300).optional() }).parse(input))
   .handler(async ({ data, context }) => {
     const sb = context.supabase as any;
     const userId = context.userId;
@@ -214,9 +237,12 @@ export const clearCheckpoint = createServerFn({ method: "POST" })
     }
     const cp = target.checkpoints.find((c) => c.id === data.checkpointId);
     if (!cp) throw new Error("Checkpoint not found.");
+    let proof: string | undefined;
+    if (data.proof) proof = await checkProof(data.proof, list.flatMap((l) => l.checkpoints).filter((c) => c.id !== cp.id).map((c) => c.proof ?? ""));
+    if (cp.boss && !proof) throw new Error("Boss challenges need proof. Paste a link to your work (GitHub repo, deployed site, LinkedIn post, certificate, etc.).");
     if (cp.done) return { alreadyDone: true, xpAwarded: 0, totalXp: null as number | null, realmCleared: false, boss: false };
 
-    const checkpoints = target.checkpoints.map((c) => (c.id === cp.id ? { ...c, done: true } : c));
+    const checkpoints = target.checkpoints.map((c) => (c.id === cp.id ? { ...c, done: true, ...(proof ? { proof, proof_at: new Date().toISOString() } : {}) } : c));
     await sb.from("journey_levels").update({ checkpoints }).eq("id", target.id);
 
     const realmCleared = checkpoints.every((c) => c.done);

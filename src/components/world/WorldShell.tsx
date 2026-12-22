@@ -12,6 +12,8 @@ import { isMuted, playSfx, setMuted } from "@/lib/sfx";
 import { startAutoTheme } from "@/lib/theme";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { WorldUi, webglOk } from "./WorldUi";
+import AvatarSnapshot from "@/components/journey/AvatarSnapshot";
+import { hasHeroShot, heroShotKey, setHeroShot } from "@/lib/heroshot";
 import { oracleSays } from "@/lib/achievements";
 import { shareHeroCard } from "@/lib/herocard";
 
@@ -53,6 +55,9 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
   const isJourney = pathname.startsWith("/journey");
   const lm = landmarkForPath(pathname);
   const where = isJourney ? "The Realms" : lm ? lm.name : "Aurania · Home";
+  const shotKey = heroShotKey(avatar);
+  const [shotDone, setShotDone] = useState<string>("");
+  const needShot = !!persona && worldOn && shotDone !== shotKey && !hasHeroShot(shotKey);
   const viewNo = selectedNo ?? Math.max(1, Math.min(currentNo, Math.max(generated, 1)));
 
   const dock = [
@@ -73,6 +78,8 @@ export default function WorldShell({ profile }: { profile?: { full_name?: string
           </Suspense>
         )}
       </div>
+
+      {needShot && <AvatarSnapshot avatar={avatar} onShot={(u) => { setHeroShot(shotKey, u); setShotDone(shotKey); }} />}
 
       {/* Top bar */}
       <header className="fixed top-0 inset-x-0 z-30 px-4 sm:px-7 py-4 flex items-center gap-3 pointer-events-none">

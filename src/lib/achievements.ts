@@ -27,6 +27,7 @@ export function computeAchievements(c: AchievementCtx): Achievement[] {
     A("first-cp", "First Blood", "Clear your first checkpoint.", "⚔️", done >= 1, `${Math.min(done, 1)}/1`),
     A("ten-cp", "Momentum", "Clear 10 checkpoints.", "🔥", done >= 10, `${Math.min(done, 10)}/10`),
     A("boss", "Boss Slayer", "Defeat your first realm boss.", "💀", bosses >= 1, `${Math.min(bosses, 1)}/1`),
+    A("proof", "Proof of Work", "Submit a proof link for a checkpoint.", "🔗", all.some((x) => !!x.proof)),
     A("project", "First Project Built", "Clear a checkpoint that ships a real project.", "🛠️", projects >= 1),
     A("apply", "First Application", "Clear a checkpoint about applying or your resume.", "📨", apps >= 1),
     A("network", "Connector", "Clear a networking checkpoint.", "🤝", net >= 1),

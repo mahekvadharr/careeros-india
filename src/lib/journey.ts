@@ -65,6 +65,8 @@ export type Checkpoint = {
   hours?: number;
   boss?: boolean;
   done: boolean;
+  proof?: string;
+  proof_at?: string;
   resources?: { learn?: string; practice?: string; roadmap?: string; youtube?: string };
 };
 

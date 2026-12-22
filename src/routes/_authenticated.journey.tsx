@@ -28,6 +28,8 @@ function JourneyPage() {
   const qc = useQueryClient();
   const { selectedNo, setSelectedNo } = useWorldUi();
   const [view, setView] = useState<"map" | "tree">("map");
+  const [proofFor, setProofFor] = useState<string | null>(null);
+  const [proofUrl, setProofUrl] = useState("");
   const { data, isLoading } = useQuery({ queryKey: ["journey"], queryFn: () => getFn(), staleTime: 15_000, refetchOnWindowFocus: false });
 
   const persona = data?.persona;
@@ -52,9 +54,10 @@ function JourneyPage() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Failed"),
   });
   const clear = useMutation({
-    mutationFn: (id: string) => clearFn({ data: { checkpointId: id } }),
+    mutationFn: (v: { id: string; proof?: string }) => clearFn({ data: { checkpointId: v.id, proof: v.proof || undefined } }),
     onSuccess: (res) => {
       if (res.alreadyDone) return;
+      setProofFor(null); setProofUrl("");
       const after = levelFromXp(res.totalXp ?? 0);
       if (res.realmCleared) { playSfx("realm"); celebrate("realm"); toast.success(`REALM CLEARED! +${res.xpAwarded} XP. The next one is unsealed.`, { duration: 7000 }); }
       else if (after.level > lv.level) { playSfx("level"); celebrate("level"); toast.success(`LEVEL UP! ${after.title} (Lv ${after.level})`, { duration: 6000 }); }
@@ -159,12 +162,27 @@ function JourneyPage() {
                           </div>
                         )}
                       </div>
-                      {!c.done && !shownLocked && (
-                        <Button size="sm" onClick={() => clear.mutate(c.id)} disabled={clear.isPending}>
-                          {clear.isPending && clear.variables === c.id ? <Loader2 className="h-4 w-4 animate-spin" /> : "Clear"}
+                      {!c.done && !shownLocked && proofFor !== c.id && (
+                        <Button size="sm" onClick={() => (c.boss ? (setProofFor(c.id), setProofUrl("")) : clear.mutate({ id: c.id }))} disabled={clear.isPending}>
+                          {clear.isPending && clear.variables?.id === c.id ? <Loader2 className="h-4 w-4 animate-spin" /> : c.boss ? "Submit proof" : "Clear"}
                         </Button>
                       )}
                     </div>
+                    {c.done && c.proof && (
+                      <a href={c.proof} target="_blank" rel="noreferrer" className="mt-2 ml-8 inline-flex items-center gap-1 text-[11px] text-gold hover:underline"><ExternalLink className="h-3 w-3" />Proof submitted</a>
+                    )}
+                    {proofFor === c.id && !c.done && (
+                      <div className="mt-3 ml-8 space-y-2">
+                        <p className="text-[11px] text-muted-foreground">Paste a link to your work: a GitHub repo, live site, LinkedIn post, certificate or profile page. Each link can be used once.</p>
+                        <input value={proofUrl} onChange={(e) => setProofUrl(e.target.value)} placeholder="https://github.com/you/your-project" className="w-full rounded-lg border border-border bg-background/60 px-3 py-2 text-sm outline-none focus:border-primary" />
+                        <div className="flex gap-2">
+                          <Button size="sm" disabled={clear.isPending || proofUrl.length < 10} onClick={() => clear.mutate({ id: c.id, proof: proofUrl })}>
+                            {clear.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Defeat boss"}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setProofFor(null)}>Cancel</Button>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
